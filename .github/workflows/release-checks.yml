@@ -1,37 +1,15 @@
-name: Prepare and verify JujaDash release
+name: JujaDash release checks
 
 on:
-  push:
-    branches: ["release/jujadash-2026-12-14"]
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  extract-source:
-    if: "!contains(github.event.head_commit.message || '', '[skip source extraction]')"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Extract uploaded project archive from untouched main
-        run: |
-          git show origin/main:"juja-delivery (6).zip" > /tmp/jujadash.zip
-          mkdir -p /tmp/jujadash
-          unzip -q /tmp/jujadash.zip -d /tmp/jujadash
-          find /tmp/jujadash -type f -name '.env.local' -delete
-          cp -a /tmp/jujadash/. .
-          rm -f .env.local
-          test -f package.json
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Extract JujaDash application source [skip source extraction]"
-          git push origin HEAD:release/jujadash-2026-12-14
   verify:
-    if: contains(github.event.head_commit.message || '', '[skip source extraction]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
