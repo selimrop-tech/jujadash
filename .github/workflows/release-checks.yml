@@ -3,6 +3,8 @@ name: Prepare and verify JujaDash release
 on:
   push:
     branches: ["release/jujadash-2026-12-14"]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
