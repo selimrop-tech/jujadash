@@ -1,0 +1,52 @@
+name: Prepare and verify JujaDash release
+
+on:
+  push:
+    branches: ["release/jujadash-2026-12-14"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-source:
+    if: "!contains(github.event.head_commit.message, '[skip source extraction]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract uploaded project archive from untouched main
+        run: |
+          git show origin/main:"juja-delivery (6).zip" > /tmp/jujadash.zip
+          mkdir -p /tmp/jujadash
+          unzip -q /tmp/jujadash.zip -d /tmp/jujadash
+          find /tmp/jujadash -type f -name '.env.local' -delete
+          ROOT="$(find /tmp/jujadash -mindepth 1 -maxdepth 1 -type d | head -1)"
+          if [ -z "$ROOT" ]; then ROOT=/tmp/jujadash; fi
+          cp -a "$ROOT"/. .
+          rm -f .env.local
+          test -f package.json
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Extract JujaDash application source [skip source extraction]"
+          git push origin HEAD:release/jujadash-2026-12-14
+  verify:
+    if: contains(github.event.head_commit.message, '[skip source extraction]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-not-a-real-key
+      NEXT_PUBLIC_PAYMENT_METHODS: cod
+      NEXT_PUBLIC_SITE_URL: https://example.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Production build
+        run: npm run build
+      - name: UI smoke tests
+        run: npm run test:ui
