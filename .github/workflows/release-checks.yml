@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   extract-source:
-    if: "!contains(github.event.head_commit.message, '[skip source extraction]')"
+    if: "!contains(github.event.head_commit.message || '', '[skip source extraction]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,16 +24,14 @@ jobs:
           mkdir -p /tmp/jujadash
           unzip -q /tmp/jujadash.zip -d /tmp/jujadash
           find /tmp/jujadash -type f -name '.env.local' -delete
-          ROOT="$(find /tmp/jujadash -mindepth 1 -maxdepth 1 -type d | head -1)"
-          if [ -z "$ROOT" ]; then ROOT=/tmp/jujadash; fi
-          cp -a "$ROOT"/. .
+          cp -a /tmp/jujadash/. .
           rm -f .env.local
           test -f package.json
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Extract JujaDash application source [skip source extraction]"
           git push origin HEAD:release/jujadash-2026-12-14
   verify:
-    if: contains(github.event.head_commit.message, '[skip source extraction]')
+    if: contains(github.event.head_commit.message || '', '[skip source extraction]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
