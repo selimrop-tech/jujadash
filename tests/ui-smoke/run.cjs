@@ -13,7 +13,7 @@ async function bundle(name, rel) {
   fs.writeFileSync(entry, `import React from 'react'; import { createRoot } from 'react-dom/client'; import Page from ${JSON.stringify(path.join(ROOT, rel))}; createRoot(document.getElementById('root')).render(<Page />);`);
   const out = path.join(OUT, name + '.js');
   await esbuild.build({ entryPoints: [entry], bundle: true, outfile: out, format: 'iife', loader: { '.js': 'jsx' }, jsx: 'automatic', plugins: [plugin], logLevel: 'error',
-    define: { 'process.env.NODE_ENV': '"development"', 'process.env.NEXT_PUBLIC_SUPABASE_URL': '"http://x"', 'process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY': '"k"', 'process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY': '"BTESTKEY"', 'process.env.NEXT_PUBLIC_PAYMENT_METHODS': '"cod,mpesa,card"' }, nodePaths: (process.env.NODE_PATH || '').split(':').filter(Boolean) });
+    define: { 'process.env.NODE_ENV': '"development"', 'process.env.NEXT_PUBLIC_SUPABASE_URL': '"http://x"', 'process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY': '"k"', 'process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY': '"BTESTKEY"', 'process.env.NEXT_PUBLIC_PAYMENT_METHODS': '"cod,mpesa,card"' }, nodePaths: [path.join(ROOT, 'node_modules'), ...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean)] });
   return out;
 }
 let pass = 0, fail = 0; const failures = [];
