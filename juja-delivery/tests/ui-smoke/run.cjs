@@ -35,7 +35,7 @@ async function scenario(browser, title, rel, fixtures, params, body) {
 }
 (async () => {
   const browser = await chromium.launch();
-  const cats = ['Restaurants & Food', 'Supermarkets', 'Fresh Groceries', 'Cooking Gas', 'Laundry', 'Fast Food', 'Drinks & Juices', 'Dairy & Breakfast', 'Bakery & Snacks', 'Dairy', 'Breakfast', 'Meals'].map((name, i) => ({ id: 'c' + i, name, slug: 'c' + i, kind: 'restaurant', sort_order: i }));
+  const cats = ['Restaurants & Food', 'Supermarkets', 'Fresh Groceries', 'Cooking Gas', 'Fast Food', 'Drinks & Juices', 'Dairy & Breakfast', 'Bakery & Snacks', 'Dairy', 'Breakfast', 'Meals'].map((name, i) => ({ id: 'c' + i, name, slug: 'c' + i, kind: 'restaurant', sort_order: i }));
   const merchants = [{ id: 'm1', name: 'Mama Chapati Hub', description: 'Hot chapati', address_text: 'Gate A', is_open: true, category_id: 'c0', sponsored_until: null, logo_url: null, cover_url: null, merchant_categories: { name: 'Restaurants & Food', kind: 'restaurant' } },
     { id: 'm2', name: 'Juja Gas Point', description: null, address_text: 'Gate C', is_open: false, category_id: 'c3', sponsored_until: null, merchant_categories: { name: 'Cooking Gas', kind: 'gas' } }];
 
@@ -44,7 +44,7 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     async (page) => {
       const t = await page.textContent('body');
       ok(t.includes('Mama Chapati Hub') && t.includes('Juja Gas Point'), 'both merchants listed'); ok(t.includes('★ 4.5 (8)'), 'rating shown'); ok(t.includes('Currently closed') && t.includes('Open now'), 'open/closed badges');
-      ok(t.includes('Popular:') && t.includes('chapati'), 'popular searches shown'); ok(t.includes('Cooking Gas') && t.includes('Laundry') && t.includes('Fast Food') && t.includes('Drinks & Juices') && t.includes('Dairy') && t.includes('Breakfast') && t.includes('Meals'), 'full local category catalogue');
+      ok(t.includes('Popular:') && t.includes('chapati'), 'popular searches shown'); ok(t.includes('Cooking Gas') && !t.includes('Laundry') && t.includes('Fast Food') && t.includes('Drinks & Juices') && t.includes('Dairy') && t.includes('Breakfast') && t.includes('Meals'), 'supported categories only; laundry hidden until round-trip workflow exists');
       await page.fill('input[aria-label="Search"]', 'chapatti'); await page.waitForTimeout(600);
       ok((await page.textContent('body')).includes('at Mama Chapati Hub'), 'search suggestions appear');
       await page.click('button:has-text("Cooking Gas")'); await page.waitForTimeout(200); const t2 = await page.textContent('body.grid, body'); ok(t2.includes('Juja Gas Point') && !t2.includes('Hot chapati'), 'category filter hides other categories');
