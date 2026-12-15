@@ -62,7 +62,7 @@ as $$
   limit 1
  ) service_zone on true
  where not exists(select 1 from public.delivery_assignments a where a.request_id=r.id and a.status in ('offered','accepted','picked_up'))
- order by pickup_distance_km nulls last,order_no;
+ order by 19 nulls last,6;
 $$;
 
 revoke all on function public.rider_available_jobs() from public;
