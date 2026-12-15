@@ -40,7 +40,7 @@ export default function Discounts() {
     <section className="box" style={{maxWidth:720,margin:'18px 0'}}>
       <h2>Create a code</h2>
       <form onSubmit={create} style={{display:'grid',gap:10}}>
-        <label>Code<input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_-]+" value={f.code} onChange={e=>setF(s=>({...s,code:e.target.value.toUpperCase()}))} placeholder="JUJA10" /></label>
+        <label>Code<input required minLength={3} maxLength={24} pattern="[A-Z0-9_]+" value={f.code} onChange={e=>setF(s=>({...s,code:e.target.value.toUpperCase()}))} placeholder="JUJA10" /></label>
         <div className="row">
           <label style={{flex:1}}>Discount type<select value={f.type} onChange={e=>setF(s=>({...s,type:e.target.value}))}><option value="percent">Percentage</option><option value="fixed">Fixed KES</option></select></label>
           <label style={{flex:1}}>Amount<input type="number" min="1" max={f.type==='percent'?100:undefined} step={f.type==='percent'?'0.01':'1'} required value={f.amount} onChange={e=>setF(s=>({...s,amount:e.target.value}))} placeholder={f.type==='percent'?'10':'100'} /></label>
