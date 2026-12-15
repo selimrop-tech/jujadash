@@ -108,3 +108,107 @@ body:has(.home) nav .muted:hover{color:#f2bd5d}
 body:has(.home) nav .btn{background:#f2b64a;color:#183026;border-radius:9px}
 body:has(.home) nav .btn.ghost{background:transparent;border-color:rgba(255,255,255,.28);color:#fff}
 @media(max-width:600px){body:has(.home) nav .wrap{height:62px;gap:12px}body:has(.home) nav .muted{font-size:11px}}
+
+
+/* Premium interior system — carries the homepage identity across every route */
+:root{
+  --bg:#f5f7f3;--card:#ffffff;--ink:#182a21;--muted:#718078;
+  --brand:#14583d;--brand-d:#0c402c;--accent:#efb64e;--line:#e3eae2;
+  --surface:#edf3ed;--shadow:0 14px 36px rgba(24,55,38,.07);
+}
+body:not(:has(.home)){background:linear-gradient(180deg,#f2f6f1 0,#f8f9f6 260px,var(--bg) 100%);color:var(--ink)}
+body:not(:has(.home)) nav{
+  background:#082f27;border-bottom:1px solid rgba(255,255,255,.12);
+  box-shadow:0 5px 20px rgba(8,36,27,.12);color:#fff
+}
+body:not(:has(.home)) nav .wrap{max-width:1180px;min-height:72px;height:auto;gap:15px}
+body:not(:has(.home)) nav .logo{color:#f2bd5d;font-size:23px;letter-spacing:-.055em}
+body:not(:has(.home)) nav .muted{color:#d0dfd7;font-size:12px;font-weight:650}
+body:not(:has(.home)) nav .muted:hover{color:#f2bd5d}
+body:not(:has(.home)) nav .btn{background:#f2b64a;color:#183026;border-radius:9px}
+body:not(:has(.home)) nav .btn.ghost{background:transparent;border-color:rgba(255,255,255,.25);color:#fff}
+body:not(:has(.home)) main.wrap{max-width:1180px;padding-top:38px;padding-bottom:54px;min-height:62vh}
+body:not(:has(.home)) main.wrap>h1,
+body:not(:has(.home)) main.wrap>div>h1{
+  color:#153b2b;font-size:clamp(30px,4vw,43px);line-height:1.08;
+  letter-spacing:-.045em;font-weight:820;margin:10px 0 10px
+}
+body:not(:has(.home)) main.wrap>h2{color:#173b2b;font-size:clamp(21px,2.5vw,27px);letter-spacing:-.035em;margin:30px 0 12px}
+body:not(:has(.home)) main.wrap>.eyebrow,
+body:not(:has(.home)) main.wrap>div>.eyebrow{
+  color:#39805e;font-size:10px;letter-spacing:.18em;font-weight:850;margin:0 0 8px
+}
+body:not(:has(.home)) main.wrap>p.muted{font-size:14px;line-height:1.75;max-width:720px}
+body:not(:has(.home)) .hero{
+  background:linear-gradient(115deg,#0a3529,#15543b);color:#fff;
+  border-radius:22px;padding:34px 38px!important;margin:4px 0 26px;
+  box-shadow:0 18px 38px rgba(10,53,41,.13)
+}
+body:not(:has(.home)) .hero h1{color:#fff!important;font-size:clamp(30px,4vw,42px)!important}
+body:not(:has(.home)) .hero p{color:#d4e3d9}
+body:not(:has(.home)) .hero .muted{color:#c1d5c9}
+body:not(:has(.home)) .card,
+body:not(:has(.home)) .box{
+  background:#fff;border:1px solid #e5ece4;border-radius:17px;
+  box-shadow:0 8px 24px rgba(24,55,38,.045)
+}
+body:not(:has(.home)) .card{padding:19px;transition:transform .18s ease,box-shadow .18s ease}
+body:not(:has(.home)) .card:hover{box-shadow:var(--shadow)}
+body:not(:has(.home)) .card h3{color:#193c2b;font-size:17px;letter-spacing:-.02em}
+body:not(:has(.home)) form.box{max-width:620px;padding:28px;margin:34px auto 54px;gap:15px}
+body:not(:has(.home)) form.box h2{margin:0 0 6px;color:#173b2b;font-size:27px;letter-spacing:-.04em}
+body:not(:has(.home)) label{color:#34483c;font-size:13px;font-weight:750;gap:7px}
+body:not(:has(.home)) input:not([type=checkbox]):not([type=radio]),
+body:not(:has(.home)) select,
+body:not(:has(.home)) textarea{
+  width:100%;min-height:45px;border:1px solid #dce6dc;border-radius:10px;
+  background:#fbfcfa;color:#1c2e23;padding:11px 13px;transition:border-color .15s,box-shadow .15s
+}
+body:not(:has(.home)) input:focus,
+body:not(:has(.home)) select:focus,
+body:not(:has(.home)) textarea:focus{border-color:#438866;box-shadow:0 0 0 3px rgba(48,127,83,.12);outline:0}
+body:not(:has(.home)) input[readonly]{background:#f0f4ef;color:#728078}
+body:not(:has(.home)) .btn{
+  border-radius:10px;padding:11px 17px;font-weight:750;
+  background:#14583d;box-shadow:0 5px 12px rgba(20,88,61,.12);transition:transform .15s,background .15s
+}
+body:not(:has(.home)) .btn:hover{background:#0c402c;transform:translateY(-1px)}
+body:not(:has(.home)) .btn.ghost{background:#fff;color:#245b40;border:1px solid #d7e4d8;box-shadow:none}
+body:not(:has(.home)) .btn.danger{background:#a8322a;color:#fff}
+body:not(:has(.home)) .tag{background:#e9f4eb;color:#236344;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800}
+body:not(:has(.home)) .tag.off{background:#f1f2ef;color:#737e76}
+body:not(:has(.home)) .empty{
+  background:rgba(255,255,255,.82);border:1px dashed #cadbcb;border-radius:18px;
+  padding:48px 22px;color:#738078;box-shadow:0 8px 22px rgba(24,55,38,.035)
+}
+body:not(:has(.home)) .empty h2,
+body:not(:has(.home)) .empty h3{color:#1b422f}
+body:not(:has(.home)) .msg{border-radius:11px;padding:12px 15px;line-height:1.55}
+body:not(:has(.home)) .msg.ok{background:#eaf5ec;color:#205b3b;border:1px solid #d5ead9}
+body:not(:has(.home)) .msg.err{background:#fff0ed;color:#9b3329;border:1px solid #f3d7d2}
+body:not(:has(.home)) .grid{gap:18px}
+body:not(:has(.home)) .tabs{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:5px 2px 13px;margin:14px 0 20px;scrollbar-width:thin}
+body:not(:has(.home)) .tabs a{background:#fff;border:1px solid #dce7dc;color:#355b44;font-weight:700;border-radius:9px;padding:10px 14px}
+body:not(:has(.home)) .tabs a:hover{background:#eaf3eb;border-color:#b9d3bd}
+body:not(:has(.home)) table{background:#fff;border:1px solid #e5ece4;border-radius:13px;overflow:hidden;box-shadow:0 5px 18px rgba(24,55,38,.035)}
+body:not(:has(.home)) th{background:#edf4ed;color:#315841;font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:850}
+body:not(:has(.home)) td,body:not(:has(.home)) th{padding:12px 13px;border-bottom:1px solid #edf1eb}
+body:not(:has(.home)) footer{background:#082f27;color:#c4d5cb;border:0;padding:30px 0}
+body:not(:has(.home)) footer .wrap{max-width:1180px}
+body:not(:has(.home)) .sum{background:#f5f8f4;border:1px solid #e7eee6;border-radius:11px;padding:12px;margin-top:12px}
+body:not(:has(.home)) .sum div{padding:5px 0}
+body:not(:has(.home)) .row{gap:10px;align-items:center}
+body:not(:has(.home)) .row .btn{flex-shrink:0}
+@media(max-width:760px){
+  body:not(:has(.home)) nav .wrap{min-height:62px;gap:12px}
+  body:not(:has(.home)) nav .muted{font-size:11px}
+  body:not(:has(.home)) main.wrap{padding-top:25px;padding-bottom:38px}
+  body:not(:has(.home)) .hero{padding:25px 22px!important;border-radius:16px}
+  body:not(:has(.home)) form.box{padding:21px;margin:22px auto 38px}
+  body:not(:has(.home)) .grid{grid-template-columns:1fr}
+  body:not(:has(.home)) .row{align-items:stretch}
+  body:not(:has(.home)) .row>.btn{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(:has(.home)) *{transition:none!important;scroll-behavior:auto!important}
+}
