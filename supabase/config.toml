@@ -1,0 +1,17 @@
+[functions.mpesa-stk-push]
+verify_jwt = true
+
+[functions.mpesa-callback]
+verify_jwt = false
+
+[functions.mpesa-status]
+verify_jwt = true
+
+[functions.card-checkout]
+verify_jwt = true
+
+[functions.card-webhook]
+verify_jwt = false
+
+[functions.notify-dispatch]
+verify_jwt = false
