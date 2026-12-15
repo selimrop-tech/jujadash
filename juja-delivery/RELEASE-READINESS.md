@@ -37,8 +37,8 @@ This is why a successful build is not the same as a live, order-ready marketplac
 3. Apply migrations 015, 016, 017, 018 and 019 to the production database in that order before deploying code that uses them.
 4. Sign in to the admin area, create the real Juja delivery zones and configure parcel/boda pricing. Do not activate a zone or rate until the actual coverage and fees are decided.
 5. Onboard and approve real merchants, upload genuine product photos/prices, and approve riders with the required documents.
-6. The current production payment-method setting is cash on delivery. M-Pesa and card Edge Functions exist, but provider credentials, callback configuration and a live payment test must be verified before enabling them.
-7. The notification Edge Function exists. Verify provider secrets and scheduled invocation before promising automatic SMS/email/push notifications.
+6. The current production payment-method setting is cash on delivery. The M-Pesa and Paystack Edge Functions exist, but their secrets must be verified before enabling them. M-Pesa expects `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_CALLBACK_SECRET`, `MPESA_ENV`, plus the Supabase URL, anon key and service-role key. Paystack expects `PAYSTACK_SECRET_KEY`, `SITE_URL`, plus the Supabase URL, anon key and service-role key. Configure callback/webhook URLs and complete a real low-value test transaction before changing `NEXT_PUBLIC_PAYMENT_METHODS`.
+7. The notification Edge Function exists, but the production database does not currently have `pg_cron` or `pg_net` enabled, so there is no verified scheduled dispatcher. Configure and test the schedule and secrets (`NOTIFY_CRON_SECRET`, `RESEND_API_KEY`, `MAIL_FROM`, Africa's Talking credentials and VAPID keys) before promising automatic SMS/email/push notifications.
 
 ## Scope still not represented as a live service
 
