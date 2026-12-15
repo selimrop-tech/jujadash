@@ -38,7 +38,7 @@ export default function Nav() {
   return (
     <nav><div className="wrap navrow">
       <Link href="/" className="logo">JujaDash</Link><span className="sp" />
-      <Link href="/send" className="muted">Send parcel</Link>
+      <Link href="/send" className="muted">Send parcel</Link><Link href="/deals" className="muted">Deals</Link>
       {user && <><Link href="/orders" className="muted">Orders</Link><Link href="/wishlist" className="muted">Wishlist</Link><Link href="/account" className="muted">Account</Link></>}
       {has.merchant ? <><Link href="/merchant/dashboard" className="muted">My shop</Link><Link href="/merchant/deliveries" className="muted">Express</Link></> : <Link href="/merchant/apply" className="muted">Sell on JujaDash</Link>}
       {has.rider ? <Link href="/rider" className="muted">Rider</Link> : <Link href="/rider" className="muted">Ride with us</Link>}
