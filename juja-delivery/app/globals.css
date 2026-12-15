@@ -214,6 +214,8 @@ body:not(:has(.home)) .row .btn{flex-shrink:0}
 }
 
 
-/* Keep the existing footer at the bottom on short pages. */
+/* Keep the shared footer aligned at the bottom across every route. */
+html{min-height:100%}
 body{min-height:100vh;display:flex;flex-direction:column}
-body>footer{margin-top:auto}
+body>nav{flex:0 0 auto}
+body>footer{margin-top:auto;flex:0 0 auto;width:100%}
