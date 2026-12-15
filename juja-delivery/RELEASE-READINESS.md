@@ -6,6 +6,7 @@
 - Preview: https://jujadash-git-redesign-homepage-premium-selimrop-tech.vercel.app
 - Production is unchanged: `main` remains on the existing deployment.
 - Automated validation on the candidate revision: 76 UI checks passed, 0 failed; Next.js production build passed.
+- UI tests use a mocked Supabase client. A separate real staging-database SQL exercise verified merchant Express booking, tracking-reference creation, fee calculation and cancellation. The full authenticated end-to-end suite and live payment-provider transactions have not been run because service-role test credentials and provider secrets are not available in this release environment.
 - The preview uses the isolated staging Supabase project. Do not promote this preview deployment directly to production.
 
 ## Included in this release candidate
