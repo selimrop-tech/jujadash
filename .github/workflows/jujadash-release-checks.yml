@@ -13,9 +13,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: jujadash-release-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ui-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: juja-delivery
@@ -29,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run browser UI smoke tests
         run: npm run test:ui
       - name: Run production build
