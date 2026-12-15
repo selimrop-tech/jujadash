@@ -85,8 +85,8 @@ begin
 
   if char_length(coalesce(p_drop_address, '')) < 3
      or char_length(coalesce(p_recipient_name, '')) < 2
-     or p_recipient_phone !~ '^[+]?[0-9 ]{9,16}
-     or p_contact_phone !~ '^\\+?[0-9 ]{9,16}$' then
+     or p_recipient_phone !~ '^[+]?[0-9 ]{9,16}$'
+     or p_contact_phone !~ '^[+]?[0-9 ]{9,16}$' then
     raise exception 'complete delivery and contact details are required';
   end if;
   if p_weight_kg is not null and p_weight_kg <= 0 then
@@ -267,7 +267,7 @@ values
 on conflict (slug) do update
 set name = excluded.name, kind = excluded.kind, is_active = true, sort_order = excluded.sort_order;
 
-     or p_contact_phone !~ '^[+]?[0-9 ]{9,16} then
+     or p_contact_phone !~ '^[+]?[0-9 ]{9,16}$' then
     raise exception 'complete delivery and contact details are required';
   end if;
   if p_weight_kg is not null and p_weight_kg <= 0 then
