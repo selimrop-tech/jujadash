@@ -27,14 +27,15 @@ The live database reports these applied migration records:
 - 20261211114157 — 013_rate_limits_indexes_hardening
 - 20261211214730 — 014_cod_cash_and_push
 - 20261214153329 — admin_merchant_commercial_settings_release
+- 20261215055246 — release_security_hardening_20261215
 
-The Supabase migration-history API returns version/name records, not the original SQL text. The original SQL files for 001–014 were not present in the uploaded application archive or this repository, so this repository does **not** fabricate them. The current database TypeScript definitions are captured in `database.types.ts`.
+The Supabase migration-history API returns version/name records, not the original SQL text. The original SQL files for 001–014 were not present in the uploaded application archive or this repository, so this repository does **not** fabricate them. The deployed merchant commercial-settings migration (015) and the release security-hardening migration are now checked in. The current database TypeScript definitions are captured in `database.types.ts`.
 
 Before treating this repository as the sole reproducible infrastructure source, use the Supabase CLI against a controlled copy to pull a schema baseline and reconcile it with this migration history. Never reset or re-seed the production database to reconstruct old migrations.
 
 ## Release hardening migration
 
-`migrations/20261215080000_release_security_hardening.sql` narrows dangerous table privileges, limits self-service UPDATE columns, and restricts global redispatch to administrators or approved online riders. It was tested on the isolated staging project before any production application.
+`migrations/20261215055246_release_security_hardening_20261215.sql` narrows dangerous table privileges, limits self-service UPDATE columns, and restricts global redispatch to administrators or approved online riders. It was tested on the isolated staging project before any production application.
 
 ## Deployment safety
 
