@@ -21,7 +21,7 @@
 - Customer wishlist and public deals page.
 - Admin discount-code management, category activation, parcel/boda pricing, delivery zones, finance and trust tools.
 - SEO category landing pages and sitemap entries.
-- Additive database migrations 015 through 019.
+- Additive database migrations 015 through 020.
 
 ## Required before real production orders
 
@@ -36,7 +36,7 @@ This is why a successful build is not the same as a live, order-ready marketplac
 
 1. Create and confirm the owner account after the production deployment is available.
 2. Run `supabase/bootstrap_first_admin.sql` in the production SQL Editor after replacing the placeholder email. This grants the first account the super-admin role only if no admin exists.
-3. Apply migrations 015, 016, 017, 018 and 019 to the production database in that order before deploying code that uses them.
+3. Apply migrations 015, 016, 017, 018, 019 and 020 to the production database in that order before deploying code that uses them.
 4. Sign in to the admin area, create the real Juja delivery zones and configure parcel/boda pricing. Do not activate a zone or rate until the actual coverage and fees are decided.
 5. Onboard and approve real merchants, upload genuine product photos/prices, and approve riders with the required documents.
 6. The current production payment-method setting is cash on delivery. The M-Pesa and Paystack Edge Functions exist, but their secrets must be verified before enabling them. M-Pesa expects `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_CALLBACK_SECRET`, `MPESA_ENV`, plus the Supabase URL, anon key and service-role key. Paystack expects `PAYSTACK_SECRET_KEY`, `SITE_URL`, plus the Supabase URL, anon key and service-role key. Configure callback/webhook URLs and complete a real low-value test transaction before changing `NEXT_PUBLIC_PAYMENT_METHODS`.
