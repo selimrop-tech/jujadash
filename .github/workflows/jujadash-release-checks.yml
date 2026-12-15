@@ -1,0 +1,36 @@
+name: JujaDash release checks
+
+on:
+  push:
+    branches:
+      - redesign/homepage-premium
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  ui-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: juja-delivery
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser UI smoke tests
+        run: npm run test:ui
+      - name: Run production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://jujadash-git-redesign-homepage-premium-selimrop-tech.vercel.app
+          NEXT_PUBLIC_PAYMENT_METHODS: cod
+          NEXT_PUBLIC_SUPABASE_URL: https://kxkpcyfmtqmjjmsfjihv.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_6sjpUJKwGMnWFyIrmuE82g_XO4p4KoY
