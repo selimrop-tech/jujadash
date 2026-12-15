@@ -75,7 +75,7 @@ export default function Account() {
       <h2>Personal details</h2>
       <form onSubmit={saveProfile} style={{display:'grid',gap:12}}>
         <label>Full name<input required minLength={2} value={profile.full_name} onChange={e=>setProfile(s=>({...s,full_name:e.target.value}))} /></label>
-        <label>Phone number<input required pattern="\\+?[0-9 ]{9,16}" value={profile.phone} onChange={e=>setProfile(s=>({...s,phone:e.target.value}))} /></label>
+        <label>Phone number<input required pattern="\+?[0-9 ]{9,16}" value={profile.phone} onChange={e=>setProfile(s=>({...s,phone:e.target.value}))} /></label>
         <label>Email address<input readOnly value={user.email || ''} /></label>
         <button className="btn" disabled={busy}>{busy?'Saving…':'Save profile'}</button>
       </form>
