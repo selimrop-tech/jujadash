@@ -14,7 +14,6 @@ export default function Rider() {
     setUser(s.session?.user ?? null); if (!s.session) { setRider(null); setJobs([]); setAvailableJobs([]); return; }
     const { data: r } = await supabase.from('riders').select('*').eq('user_id', s.session.user.id).maybeSingle();
     setRider(r || null); if (!r || r.status !== 'approved') { setJobs([]); setAvailableJobs([]); return; }
-    await supabase.rpc('expire_and_redispatch');
     const [j, a, e, c] = await Promise.all([supabase.rpc('rider_jobs'), supabase.rpc('rider_available_jobs'), supabase.rpc('rider_earnings'), supabase.rpc('rider_cash_position')]);
     setJobs(j.data || []); setAvailableJobs(a.data || []); setEarn(e.data?.[0] || null); setCash(c.data?.[0] || null);
   }, []);
@@ -75,7 +74,6 @@ export default function Rider() {
         <div className="card"><div className="muted">This week / month</div><h3 style={{fontSize:20}}>{kes(earn?.week_kes)} / {kes(earn?.month_kes)}</h3><div className="muted">{earn?.delivered_total ?? 0} deliveries</div></div>
         <div className="card"><div className="muted">Cash to hand over</div><h3 style={{fontSize:24}}>{kes(cash?.owed_kes)}</h3><div className="muted">collected {kes(cash?.collected_kes)} · handed over {kes(cash?.remitted_kes)}</div></div>
       </div>
-      {err && <div className="msg err" style={{marginTop:12}}>{err}</div>}
       <section>
         <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
           <div><h2 style={{marginBottom:4}}>Open deliveries</h2><p className="muted">Every approved rider online in your service area sees these jobs. The first rider to accept gets the delivery.</p></div>
