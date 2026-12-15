@@ -6,7 +6,11 @@
     "build": "next build",
     "start": "next start",
     "test:ui": "node tests/ui-smoke/run.cjs",
-    "test:e2e": "playwright test -c tests/e2e/playwright.config.cjs"
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.cjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.47.10",
@@ -15,8 +19,10 @@
     "react-dom": "19.0.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.0",
     "esbuild": "0.28.2",
     "playwright": "1.63.0",
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "wrangler": "^4.68.0"
   }
 }
