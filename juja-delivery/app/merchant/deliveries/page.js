@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { kes } from '@/lib/util';
+import LocationPicker from '@/components/LocationPicker';
 
 function Track({ id }) {
   const [t, setT] = useState(null);
@@ -107,11 +108,8 @@ export default function MerchantDeliveries() {
       <p className="muted">A rider is offered the job automatically when one is available. You see the delivery fee before booking; the recipient confirms handover with a one-time code.</p>
       <form onSubmit={book} style={{ display: 'grid', gap: 10 }}>
         <label>Pickup location<input readOnly value={merchant.address_text || 'Your registered business location'} /></label>
-        <label>Recipient address / landmark<input required minLength={3} value={f.drop_address} onChange={set('drop_address')} /></label>
-        <div className="row" style={{ marginTop: 0 }}>
-          <label style={{ flex: 1 }}>Destination latitude<input required type="number" step="any" value={f.lat} onChange={set('lat')} /></label>
-          <label style={{ flex: 1 }}>Destination longitude<input required type="number" step="any" value={f.lng} onChange={set('lng')} /></label>
-        </div>
+        <LocationPicker label="Customer delivery location" value={{ address: f.drop_address, lat: f.lat, lng: f.lng }}
+          onChange={v => setF(s => ({ ...s, drop_address: v.address, lat: v.lat, lng: v.lng }))} />
         <div className="row" style={{ marginTop: 0 }}>
           <label style={{ flex: 1 }}>Recipient name<input required minLength={2} value={f.recipient_name} onChange={set('recipient_name')} /></label>
           <label style={{ flex: 1 }}>Recipient phone<input required pattern="\\+?[0-9 ]{9,16}" value={f.recipient_phone} onChange={set('recipient_phone')} /></label>
