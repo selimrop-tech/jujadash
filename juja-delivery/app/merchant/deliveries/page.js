@@ -16,7 +16,7 @@ function Track({ id }) {
     const timer = setInterval(load, 10000);
     return () => { live = false; clearInterval(timer); };
   }, [id]);
-  if (!t) return <div className="muted">Waiting for rider assignment…</div>;
+  if (!t) return <div className="muted">Waiting for an online rider to claim this delivery…</div>;
   return <div className="msg ok" style={{ marginTop: 8 }}>
     Rider {t.rider_name || ''} ({t.vehicle_type}) {t.assignment_status === 'picked_up' ? 'is on the way to the recipient.' : 'is heading to your shop.'}
     {t.lat && <><iframe title="Express rider location" loading="lazy" style={{ border: 0, width: '100%', height: 150, borderRadius: 8, display: 'block', margin: '8px 0' }}
@@ -106,7 +106,7 @@ export default function MerchantDeliveries() {
     </div>
     <section className="box" style={{ maxWidth: 760, margin: '20px 0' }}>
       <h3>Send an order to a customer</h3>
-      <p className="muted">A rider is offered the job automatically when one is available. The quoted delivery fee is collected in cash from the recipient at drop-off; the recipient confirms handover with a one-time code.</p>
+      <p className="muted">The delivery appears on the open jobs board for all approved, online riders in the service area. The first rider to accept gets it. The quoted delivery fee is collected in cash from the recipient at drop-off; the recipient confirms handover with a one-time code.</p>
       <form onSubmit={book} style={{ display: 'grid', gap: 10 }}>
         <label>Pickup location<input readOnly value={merchant.address_text || 'Your registered business location'} /></label>
         <LocationPicker label="Customer delivery location" value={{ address: f.drop_address, lat: f.lat, lng: f.lng }}
