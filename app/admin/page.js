@@ -20,6 +20,13 @@ export default function Admin() {
     if (error) return setErr(error.message);
     setErr(null); load();
   }
+  async function saveCommercial(id, patch) {
+    const { error } = await supabase.rpc('admin_update_merchant_commercial_settings', {
+      p_merchant_id: id, p_patch: patch
+    });
+    if (error) return setErr(error.message);
+    setErr(null); load();
+  }
   if (err && !rows) return <main className="wrap"><div className="msg err">{err}. You need an admin account to view this page.</div></main>;
   if (!rows) return <main className="wrap"><p className="muted">Loading…</p></main>;
   const acts = { pending: ['approve', 'reject'], active: ['suspend'], suspended: ['reactivate'], rejected: [] };
@@ -38,9 +45,9 @@ export default function Admin() {
           <div className="muted">{m.merchant_private?.owner_name} · {m.merchant_private?.phone}</div>
           {(m.merchant_documents || []).map(d => <div key={d.id} className="muted">📎 <a style={{textDecoration:'underline',cursor:'pointer'}} onClick={() => openPrivate(supabase, 'merchant-documents', d.storage_path)}>{d.doc_type.replace(/_/g, ' ')}</a> · {d.status} {d.status === 'pending' && <a style={{cursor:'pointer',color:'var(--brand)'}} onClick={async () => { await supabase.from('merchant_documents').update({ status: 'verified', reviewed_at: new Date().toISOString() }).eq('id', d.id); load(); }}>verify</a>}</div>)}
           <div className="muted">Commission: {m.promo_commission_bps != null && new Date(m.promo_ends_at) > new Date() ? `${m.promo_commission_bps / 100}% promo until ${new Date(m.promo_ends_at).toLocaleDateString()}` : m.commission_bps_override != null ? `${m.commission_bps_override / 100}% (custom)` : 'category default'}</div>
-          <div className="row"><button className="btn ghost" onClick={async () => { const v = window.prompt('Custom commission % for this merchant (blank = use category default):'); if (v === null) return; const { error } = await supabase.from('merchants').update({ commission_bps_override: v === '' ? null : Math.round(Number(v) * 100) }).eq('id', m.id); setErr(error?.message || null); load(); }}>Set rate</button>
-          <button className="btn ghost" onClick={async () => { const v = window.prompt('Promotional commission % (e.g. 0 for a free launch period). Blank clears the promo:'); if (v === null) return; let upd = { promo_commission_bps: null, promo_ends_at: null }; if (v !== '') { const d = Number(window.prompt('For how many days?', '90')); if (!d) return; upd = { promo_commission_bps: Math.round(Number(v) * 100), promo_ends_at: new Date(Date.now() + d * 864e5).toISOString() }; } const { error } = await supabase.from('merchants').update(upd).eq('id', m.id); setErr(error?.message || null); load(); }}>Promo rate</button>
-          <button className="btn ghost" onClick={async () => { const { error } = await supabase.from('merchants').update({ sponsored_until: new Date(Date.now() + 30 * 864e5).toISOString() }).eq('id', m.id); setErr(error?.message || null); load(); }}>Sponsor 30 days</button>{acts[m.status].map(a => <button key={a} className={'btn' + (a === 'reject' || a === 'suspend' ? ' danger' : '')} onClick={() => act(m.id, a)}>{a}</button>)}</div>
+          <div className="row"><button className="btn ghost" onClick={() => { const v = window.prompt('Custom commission % for this merchant (blank = use category default):'); if (v === null) return; const rate = v === '' ? null : Number(v); if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 50)) return setErr('Enter a commission between 0 and 50%.'); saveCommercial(m.id, { commission_bps_override: rate === null ? null : Math.round(rate * 100) }); }}>Set rate</button>
+          <button className="btn ghost" onClick={() => { const v = window.prompt('Promotional commission % (e.g. 0 for a free launch period). Blank clears the promo:'); if (v === null) return; if (v === '') return saveCommercial(m.id, { promo_commission_bps: null, promo_ends_at: null }); const rate = Number(v); if (!Number.isFinite(rate) || rate < 0 || rate > 50) return setErr('Enter a promotional commission between 0 and 50%.'); const d = Number(window.prompt('For how many days?', '90')); if (!Number.isFinite(d) || d <= 0 || d > 3650) return setErr('Enter a valid promo duration in days.'); saveCommercial(m.id, { promo_commission_bps: Math.round(rate * 100), promo_ends_at: new Date(Date.now() + d * 864e5).toISOString() }); }}>Promo rate</button>
+          <button className="btn ghost" onClick={() => saveCommercial(m.id, { sponsored_until: new Date(Date.now() + 30 * 864e5).toISOString() })}>Sponsor 30 days</button>{acts[m.status].map(a => <button key={a} className={'btn' + (a === 'reject' || a === 'suspend' ? ' danger' : '')} onClick={() => act(m.id, a)}>{a}</button>)}</div>
         </article>))}</div>
     </main>
   );
