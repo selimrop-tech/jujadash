@@ -15,7 +15,7 @@
 - Merchant storefronts, product catalogue, cart, checkout, order history and tracking.
 - Merchant application, dashboard, product/order management and merchant staff access.
 - Merchant Express dispatch: quote and book; the delivery appears to every approved online rider in the pickup service area, and the first rider to claim it wins. Track the rider, share the handover code and view history.
-- Open rider marketplace: ready merchant orders and customer/merchant parcel requests are visible to all eligible online riders in the relevant service area. Claims are serialized with database row locks and protected by unique active-assignment indexes; each rider can hold one active delivery at a time.
+- Open rider marketplace: ready merchant orders and customer/merchant parcel requests are visible to all eligible online riders in the relevant service area. Claims are serialized with database row locks and protected by unique active-assignment indexes; each rider can hold one active delivery at a time. Riders can release an accepted job before pickup, returning it to the shared pool for another rider.
 - Revenue model: merchant orders calculate category/merchant commission on the product subtotal. Customers pay the configured delivery fee; the rider receives the configured zone/service share, and JujaDash retains the commission plus the delivery-fee margin. Parcel/Express requests earn the delivery-fee margin after rider pay.
 - Customer parcel/boda courier requests, rider workspace, delivery OTP and admin dispatch controls.
 - Ten active local-shopping categories: Restaurants & Food, Fresh Groceries, Supermarkets, Cooking Gas, Fast Food, Drinks & Juices, Bakery & Snacks, Dairy, Breakfast and Meals.
