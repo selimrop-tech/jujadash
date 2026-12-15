@@ -60,7 +60,7 @@ export default function Home() {
             <p className="hero-lead">Food cravings, everyday essentials and parcel runs — get what you need without putting your day on hold.</p>
             <div className="home-search">
               <span className="search-symbol">⌕</span>
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder="What are you looking for today?" aria-label="Search food, shops and products" />
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder="What are you looking for today?" aria-label="Search" />
               <select value={zone} onChange={e => setZone(e.target.value)} aria-label="Choose delivery area">
                 <option value="">All Juja areas</option>
                 {zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
@@ -113,7 +113,7 @@ export default function Home() {
               <span className={m.is_open ? 'merchant-status' : 'merchant-status closed'}><i />{m.is_open ? 'Open now' : 'Currently closed'}</span>
               {new Date(m.sponsored_until || 0) > new Date() && <span className="sponsored-tag">Featured</span>}
             </div>
-            <div className="merchant-info"><div><h3>{m.name}</h3><p>{m.merchant_categories?.name || 'Local merchant'}{m.address_text ? ' · ' + m.address_text : ''}</p></div>{rt[m.id] && <span className="merchant-rating">★ {rt[m.id].avg_rating}</span>}</div>
+            <div className="merchant-info"><div><h3>{m.name}</h3><p>{m.merchant_categories?.name || 'Local merchant'}{m.address_text ? ' · ' + m.address_text : ''}</p></div>{rt[m.id] && <span className="merchant-rating">★ {rt[m.id].avg_rating} ({rt[m.id].review_count})</span>}</div>
             {m.description && <div className="merchant-description">{m.description}</div>}
             <div className="merchant-card-foot"><span>Explore shop</span><b>↗</b></div>
           </a>
