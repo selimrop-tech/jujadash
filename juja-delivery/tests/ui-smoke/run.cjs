@@ -75,6 +75,21 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     ok((await log()).ops.some(o => o.table === 'wishlist_items' && o.op === 'delete'), 'customer can remove a saved product');
   });
 
+  await scenario(browser, 'Customer account and address book', 'app/account/page.js', { session: { user }, tables: {
+    profiles: [{ id: 'u1', full_name: 'Test User', phone: '0711111111' }], customer_addresses: [], delivery_zones: [{ id: 'z1', name: 'Gate A', center_lat: -1.1, center_lng: 37.0 }]
+  } }, {}, async (page, log) => {
+    await page.fill('label:has-text("Full name") input', 'Updated Customer');
+    await page.fill('label:has-text("Phone number") input', '0712345678');
+    await page.click('button:has-text("Save profile")'); await page.waitForTimeout(150);
+    ok((await log()).ops.some(o => o.table === 'profiles' && o.op === 'update' && o.payload.full_name === 'Updated Customer'), 'customer can update profile details');
+    await page.fill('label:has-text("Address label") input', 'Hostel');
+    await page.fill('input[placeholder="Address / landmark"]', 'Gate C Hostel');
+    await page.fill('input[placeholder="Latitude"]', '-1.1'); await page.fill('input[placeholder="Longitude"]', '37.02');
+    await page.fill('input[placeholder="Gate, block, floor or landmark"]', 'Block B, Room 12');
+    await page.click('button:has-text("Save address")'); await page.waitForTimeout(150);
+    ok((await log()).ops.some(o => o.table === 'customer_addresses' && o.op === 'insert' && o.payload.address_text === 'Gate C Hostel' && o.payload.is_default), 'customer can save a default delivery address');
+  });
+
   const orders = [{ id: 'o1', order_no: 'JD-000001', status: 'placed', payment_method: 'mpesa', payment_status: 'pending', total_kes: 230, subtotal_kes: 100, delivery_fee_kes: 130, created_at: NOW, status_reason: null, merchants: { name: 'Mama Chapati Hub' }, order_items: [{ name: 'Chapati', qty: 2 }], order_secrets: { delivery_otp: '123456' } },
     { id: 'o2', order_no: 'JD-000002', status: 'delivered', payment_method: 'cod', payment_status: 'paid', total_kes: 180, subtotal_kes: 80, delivery_fee_kes: 100, created_at: NOW, merchants: { name: 'Mama Chapati Hub' }, order_items: [{ name: 'Tea', qty: 1 }], order_secrets: null }];
   await scenario(browser, 'Customer orders', 'app/orders/page.js', { session: { user }, tables: { orders } }, {}, async (page, log) => {
