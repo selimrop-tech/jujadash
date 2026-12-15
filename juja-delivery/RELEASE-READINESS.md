@@ -47,6 +47,9 @@ This is why a successful build is not the same as a live, order-ready marketplac
 - Passenger boda-boda ride-hailing is not the same as courier dispatch. This release supports parcel/boda courier jobs, not passenger rides. Passenger rides should be added only after a separate driver-licence, passenger-insurance and safety workflow is verified.
 - The Laundry category exists in the database but is currently hidden from customer browsing. A dedicated laundry pickup/return booking, provider workflow and pricing flow are not yet implemented. Keep it hidden until that workflow is built and tested.
 - A customer wallet and native Android/iOS apps are not part of this release. The website is a responsive installable PWA.
+- The support-ticket workflow exists, but a staffed 24/7 phone/WhatsApp support channel and WhatsApp ordering are not configured; they need an official business contact and an operating support rota.
+- Affiliate and paid-advertising programmes are not included.
+- Liquor is not included. It requires a verified age gate and appropriate licensing before it can be offered.
 - Live external payment and automated messaging are not certified by the current COD-only preview.
 
 ## Deployment safety
