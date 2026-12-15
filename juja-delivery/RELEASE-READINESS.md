@@ -16,7 +16,7 @@
 - Merchant application, dashboard, product/order management and merchant staff access.
 - Merchant Express dispatch: quote, book, auto-dispatch, track rider, share handover code and view history.
 - Customer parcel/boda courier requests, rider workspace, delivery OTP and admin dispatch controls.
-- Food, groceries, supermarket, gas, drinks, bakery, dairy and breakfast merchant categories, plus a laundry merchant category.
+- Ten active local-shopping categories: Restaurants & Food, Fresh Groceries, Supermarkets, Cooking Gas, Fast Food, Drinks & Juices, Bakery & Snacks, Dairy, Breakfast and Meals.
 - Customer account profile and saved delivery addresses, including checkout prefill.
 - Customer wishlist and public deals page.
 - Admin discount-code management, category activation, parcel/boda pricing, delivery zones, finance and trust tools.
