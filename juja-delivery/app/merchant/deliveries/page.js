@@ -110,7 +110,7 @@ export default function MerchantDeliveries() {
       <form onSubmit={book} style={{ display: 'grid', gap: 10 }}>
         <label>Pickup location<input readOnly value={merchant.address_text || 'Your registered business location'} /></label>
         <LocationPicker label="Customer delivery location" value={{ address: f.drop_address, lat: f.lat, lng: f.lng }}
-          onChange={v => setF(s => ({ ...s, drop_address: v.address, lat: v.lat, lng: v.lng }))} />
+          onChange={v => { setF(s => ({ ...s, drop_address: v.address, lat: v.lat, lng: v.lng })); setQuote(null); }} />
         <div className="row" style={{ marginTop: 0 }}>
           <label style={{ flex: 1 }}>Recipient name<input required minLength={2} value={f.recipient_name} onChange={set('recipient_name')} /></label>
           <label style={{ flex: 1 }}>Recipient phone<input required pattern="\+?[0-9 ]{9,16}" value={f.recipient_phone} onChange={set('recipient_phone')} /></label>
