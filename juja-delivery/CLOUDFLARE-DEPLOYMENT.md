@@ -36,7 +36,7 @@ Keep payment-provider credentials, service-role keys and notification secrets ou
 Before accepting real orders on production:
 
 1. Confirm the production Supabase project and take a backup.
-2. Apply migrations 015, 016, 017, 018, 019 and 020 in order.
+2. Apply migrations 015, 016, 017, 018, 019, 020, 021 and 022 in order.
 3. Create and confirm the owner account.
 4. Review `supabase/bootstrap_first_admin.sql`, replace its placeholder email, and run it once only if production has no existing administrator.
 5. Create real delivery zones and pricing, approve actual merchants and riders, and add genuine product photos and prices.
