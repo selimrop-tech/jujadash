@@ -43,7 +43,7 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     rpc: { popular_searches: [{ term: 'chapati', searches: 5 }], search_catalog: [{ result_type: 'product', id: 'p1', merchant_id: 'm1', name: 'Chapati', merchant_name: 'Mama Chapati Hub', price_kes: 50 }] } }, {},
     async (page) => {
       const t = await page.textContent('body');
-      ok(t.includes('Mama Chapati Hub') && t.includes('Juja Gas Point'), 'both merchants listed'); ok(t.includes('★ 4.5 (8)'), 'rating shown'); ok(t.includes('Closed') && t.includes('Open'), 'open/closed badges');
+      ok(t.includes('Mama Chapati Hub') && t.includes('Juja Gas Point'), 'both merchants listed'); ok(t.includes('★ 4.5 (8)'), 'rating shown'); ok(t.includes('Currently closed') && t.includes('Open now'), 'open/closed badges');
       ok(t.includes('Popular:') && t.includes('chapati'), 'popular searches shown'); ok(t.includes('Cooking Gas') && t.includes('Laundry'), 'category chips');
       await page.fill('input[aria-label="Search"]', 'chapatti'); await page.waitForTimeout(600);
       ok((await page.textContent('body')).includes('at Mama Chapati Hub'), 'search suggestions appear');
@@ -90,9 +90,9 @@ async function scenario(browser, title, rel, fixtures, params, body) {
       merchant_staff: [], delivery_requests: []
     }, rpc: { quote_delivery: [{ distance_km: 2.2, fee_kes: 95, rider_fee_kes: 76 }], book_merchant_delivery: 'JP-000099' }
   }, {}, async (page, log) => {
-    await page.fill('label:has-text("Recipient address") input', 'Gate C Hostel');
-    await page.fill('label:has-text("Destination latitude") input', '-1.1');
-    await page.fill('label:has-text("Destination longitude") input', '37.02');
+    await page.fill('input[placeholder="Address / landmark"]', 'Gate C Hostel');
+    await page.fill('input[placeholder="Latitude"]', '-1.1');
+    await page.fill('input[placeholder="Longitude"]', '37.02');
     await page.click('button:has-text("Calculate delivery fee")'); await page.waitForTimeout(200);
     ok((await page.textContent('body')).includes('KES 95'), 'merchant receives a delivery quote');
     await page.fill('label:has-text("Recipient name") input', 'Jane R');
