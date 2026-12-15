@@ -1,5 +1,9 @@
 node_modules
 .next
-.env.local
+.env*
+!.env.example
+!.env.*.example
+supabase/.temp
+supabase/.branches
 playwright-report
 test-results
