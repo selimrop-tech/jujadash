@@ -51,19 +51,21 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     });
 
   const store = { session: { user }, tables: { merchants: [merchants[0]], products: [{ id: 'p1', merchant_id: 'm1', name: 'Chapati', description: null, price_kes: 50, stock_qty: 3, image_url: null }, { id: 'p2', merchant_id: 'm1', name: 'Tea', description: null, price_kes: 30, stock_qty: 0, image_url: null }],
-    merchant_zones: [{ merchant_id: 'm1', delivery_zones: { id: 'z1', name: 'Gate A', base_delivery_fee_kes: 100 } }] }, rpc: { current_delivery_fee: [{ base_kes: 100, surge_kes: 30, total_kes: 130 }], place_order: 'order-1', validate_discount: 20 } };
+    merchant_zones: [{ merchant_id: 'm1', delivery_zones: { id: 'z1', name: 'Gate A', base_delivery_fee_kes: 100 } }],
+    customer_addresses: [{ id: 'a1', user_id: 'u1', label: 'Home', address_text: 'Gate A Hostel', lat: -1.1, lng: 37.0, zone_id: 'z1', is_default: true }] }, rpc: { current_delivery_fee: [{ base_kes: 100, surge_kes: 30, total_kes: 130 }], place_order: 'order-1', validate_discount: 20 } };
   await scenario(browser, 'Storefront checkout', 'app/m/[id]/page.js', store, { id: 'm1' }, async (page, log) => {
     let t = await page.textContent('body'); ok(t.includes('Mama Chapati Hub') && t.includes('Only 3 left') && t.includes('Sold out'), 'products + stock labels');
     await page.click('button[aria-label="Save to wishlist"]'); await page.waitForTimeout(150);
     ok((await log()).ops.some(o => o.table === 'wishlist_items' && o.op === 'insert' && o.payload.user_id === 'u1' && o.payload.product_id === 'p1'), 'product saved to customer wishlist');
     await page.click('button[aria-label="Add one"]'); await page.click('button[aria-label="Add one"]'); t = await page.textContent('body'); ok(t.includes('KES 100'), 'cart subtotal 100');
-    await page.selectOption('select >> nth=0', 'z1'); await page.waitForTimeout(300); t = await page.textContent('body');
+    await page.selectOption('label:has-text("Delivery area") select', 'z1'); await page.waitForTimeout(300); t = await page.textContent('body');
+    ok((await page.inputValue('label:has-text("Address / landmark") input')) === 'Gate A Hostel', 'saved default address is prefilled at checkout');
     ok(t.includes('peak-time') && t.includes('KES 230'), 'surge fee included in total (230)');
     await page.fill('input[placeholder="Discount code"]', 'save20'); await page.click('button:has-text("Apply")'); await page.waitForTimeout(200); ok((await page.textContent('body')).includes('−KES 20'), 'discount applied');
     await page.fill('label:has-text("Address") input', 'Gate A hostel'); await page.fill('label:has-text("Phone") input', '0712345678');
     await page.selectOption('label:has-text("Payment") select', 'mpesa'); await page.click('button:has-text("Place order")'); await page.waitForTimeout(500);
     const l = await log(); const po = l.rpc.find(r => r.name === 'place_order');
-    ok(po && po.args.p_items.length === 1 && po.args.p_items[0].qty === 2 && po.args.p_payment_method === 'mpesa' && po.args.p_code === 'SAVE20', 'place_order called with items, mpesa and code');
+    ok(po && po.args.p_items.length === 1 && po.args.p_items[0].qty === 2 && po.args.p_payment_method === 'mpesa' && po.args.p_code === 'SAVE20' && po.args.p_lat === -1.1 && po.args.p_lng === 37, 'place_order called with items, mpesa, code and saved coordinates');
     ok(l.fn.some(f => f.n === 'mpesa-stk-push' && f.body.order_id === 'order-1'), 'M-Pesa prompt requested after order'); ok(l.nav.includes('/orders'), 'redirected to orders');
   });
 
