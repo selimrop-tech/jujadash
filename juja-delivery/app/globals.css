@@ -98,3 +98,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .join-banner .eyebrow{color:#4c8060}.join-banner h2{font-size:28px;margin:9px 0 7px}.join-button{background:#123f30;color:#fff;white-space:nowrap}.join-button:hover{background:#1d6548}
 @media(max-width:850px){.home-hero{padding-top:42px}.home-hero-inner{grid-template-columns:1fr;gap:12px}.home-copy{padding-bottom:0}.hero-art{height:330px;max-width:500px}.hero-photo-main{height:275px}.hero-photo-small{height:130px}.service-strip{margin:0 14px;padding:0 8px}.service-tile{padding:15px 12px}.merchant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-section{padding-top:55px}}
 @media(max-width:580px){.home-hero{padding:32px 18px 0}.home-copy h1{font-size:54px;margin-top:20px}.hero-lead{font-size:14px}.home-search{flex-wrap:wrap;padding:8px 12px}.home-search input{flex-basis:calc(100% - 40px)}.home-search select{width:100%;max-width:none;border-left:0!important;border-top:1px solid #e6ebe7!important;padding-top:9px!important}.hero-actions{gap:10px;flex-wrap:wrap}.home-primary,.home-secondary{padding:12px 14px;font-size:11px}.hero-art{height:270px}.hero-photo-main{height:220px;width:78%;right:4%}.hero-photo-small{height:105px;width:40%;bottom:8px}.floating-note{right:-3px;bottom:3px;padding:9px 11px}.floating-note small{font-size:9px}.hero-bottomline{height:auto;min-height:46px;gap:8px;font-size:7px;letter-spacing:.09em}.service-strip{grid-template-columns:1fr;margin:0 12px;border-radius:0 0 15px 15px}.service-tile{min-height:70px;border-right:0;border-bottom:1px solid #edf0ec;padding:12px 10px}.service-tile:last-child{border-bottom:0}.discover-section{padding:48px 16px 40px}.section-heading{align-items:start;flex-direction:column}.section-heading h2{font-size:30px}.merchant-grid{grid-template-columns:1fr;gap:14px}.merchant-image,.merchant-image>img{height:220px!important}.join-banner{margin:0 14px 45px;padding:25px 22px;align-items:start;flex-direction:column}.join-banner h2{font-size:25px}.popular-searches{margin-top:14px}}
+
+/* Match the global navigation to the new brand */
+body:has(.home) nav{background:#082f27;border-bottom:1px solid rgba(255,255,255,.12);color:#fff}
+body:has(.home) nav .wrap{max-width:1180px;height:72px}
+body:has(.home) nav .logo{color:#f2bd5d;font-size:23px;letter-spacing:-.05em}
+body:has(.home) nav .muted{color:#d0dfd7;font-size:12px;font-weight:650}
+body:has(.home) nav .muted:hover{color:#f2bd5d}
+body:has(.home) nav .btn{background:#f2b64a;color:#183026;border-radius:9px}
+body:has(.home) nav .btn.ghost{background:transparent;border-color:rgba(255,255,255,.28);color:#fff}
+@media(max-width:600px){body:has(.home) nav .wrap{height:62px;gap:12px}body:has(.home) nav .muted{font-size:11px}}
