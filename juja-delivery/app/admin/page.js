@@ -26,7 +26,7 @@ export default function Admin() {
   return (
     <main className="wrap">
       <h2>Command centre</h2>
-      <div className="tabs"><a href="/admin/orders">Orders</a><a href="/admin/riders">Riders</a><a href="/admin/requests">Parcel & boda</a><a href="/admin/pricing">Commission & fees</a><a href="/admin/finance">Finance</a><a href="/admin/trust">Trust & safety</a><a href="/admin/zones">Delivery zones</a></div>
+      <div className="tabs"><a href="/admin/orders">Orders</a><a href="/admin/riders">Riders</a><a href="/admin/requests">Parcel & boda</a><a href="/admin/pricing">Commission & fees</a><a href="/admin/discounts">Discount codes</a><a href="/admin/finance">Finance</a><a href="/admin/trust">Trust & safety</a><a href="/admin/zones">Delivery zones</a></div>
       <div className="grid">{stats && Object.entries(stats).map(([k, v]) => <div key={k} className="card"><div className="muted" style={{textTransform:'capitalize'}}>{k.replace(/_kes$/, ' (KES)').replace(/_/g, ' ')}</div><h3 style={{fontSize:26}}>{Number(v).toLocaleString('en-KE')}</h3></div>)}</div>
       <h2>Merchants</h2>
       {err && <div className="msg err">{err}</div>}
