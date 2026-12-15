@@ -214,6 +214,24 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     await page.click('button[aria-label="Notifications"]'); ok((await page.textContent('body')).includes('Turn on push alerts'), 'push opt-in offered when configured');
   });
 
+  await scenario(browser, 'Rider open delivery board', 'app/rider/page.js', { session: { user }, tables: {
+    riders: [{ user_id: 'u1', status: 'approved', is_online: true, vehicle_type: 'motorcycle' }]
+  }, rpc: {
+    expire_and_redispatch: 0, rider_jobs: [], rider_available_jobs: [{
+      job_type: 'order', job_id: 'o-open', assignment_id: null, status: 'available', order_no: 'JD-OPEN',
+      order_status: 'ready', merchant_name: 'Mama Chapati Hub', merchant_address: 'Gate A',
+      merchant_lat: -1.1, merchant_lng: 37.0, drop_address: 'Gate C Hostel', drop_lat: -1.11, drop_lng: 37.01,
+      rider_fee_kes: 70, cash_to_collect_kes: 240, pickup_distance_km: 0.4
+    }], rider_earnings: [{ today_kes: 0, week_kes: 0, month_kes: 0, delivered_total: 0 }],
+    rider_cash_position: [{ owed_kes: 0, collected_kes: 0, remitted_kes: 0 }]
+  } }, {}, async (page, log) => {
+    const t = await page.textContent('body');
+    ok(t.includes('Open deliveries') && t.includes('JD-OPEN') && t.includes('0.4 km from you'), 'open jobs show to any approved online rider with pickup distance');
+    await page.locator('article', { hasText: 'JD-OPEN' }).getByRole('button', { name: 'Accept delivery' }).click(); await page.waitForTimeout(150);
+    const claim = (await log()).rpc.find(x => x.name === 'rider_claim_job');
+    ok(claim && claim.args.p_job_type === 'order' && claim.args.p_job_id === 'o-open', 'rider accepts from the shared open jobs board');
+  });
+
   await scenario(browser, 'Admin access gate', 'app/admin/layout.js', { session: { user }, tables: {}, rpcErr: { admin_dashboard: 'not authorized' } }, {}, async (page) => {
     await page.waitForTimeout(300); ok((await page.textContent('body')).includes('You need an admin account'), 'non-admin is told admin access is required');
   });
