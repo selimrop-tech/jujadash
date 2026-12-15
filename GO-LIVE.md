@@ -4,7 +4,7 @@ The backend is already live on Supabase. What remains is hosting the website and
 Launch default is **cash on delivery only**; M-Pesa and cards are switched on later, one at a time.
 
 ## A. Put the website online
-1. Install Node.js 20+, then in this folder: `npm install` and `npm run dev` -> open http://localhost:3000. Fix/report any build error now.
+1. Install Node.js 22+, then in this folder: `npm install` and `npm run dev` -> open http://localhost:3000. Fix/report any build error now.
 2. `npm run build` must succeed (it is the real production build; I could not run it).
 3. Push the folder to a private GitHub repo (`.env.local` is git-ignored). Import it in Vercel. Add the variables from `.env.example`
    (`NEXT_PUBLIC_SITE_URL` = your domain). Deploy, then attach your domain.
