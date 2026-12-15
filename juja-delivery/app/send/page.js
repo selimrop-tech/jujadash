@@ -29,7 +29,7 @@ export default function Send() {
       p_recipient_name: f.recipient_name, p_recipient_phone: f.recipient_phone, p_contact_phone: f.contact_phone, p_parcel_category: kind === 'parcel' ? f.category : null, p_weight_kg: f.weight ? Number(f.weight) : null, p_description: f.description || null });
     setBusy(false);
     if (error) return setMsg(error.message);
-    setMsg('Booked! Tracking reference ' + data + '. A rider will be assigned shortly.'); setQuote(null); load();
+    setMsg('Booked! Tracking reference ' + data + '. It is now visible to approved online riders in the pickup area; the first to accept will take it.'); setQuote(null); load();
   }
   if (user === null) return <main className="wrap"><div className="empty"><p>Sign in to send a parcel or request a rider.</p><a className="btn" href="/login">Sign in</a></div></main>;
   return (
