@@ -232,6 +232,23 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     ok(claim && claim.args.p_job_type === 'order' && claim.args.p_job_id === 'o-open', 'rider accepts from the shared open jobs board');
   });
 
+  await scenario(browser, 'Rider can release an unpicked delivery', 'app/rider/page.js', { session: { user }, tables: {
+    riders: [{ user_id: 'u1', status: 'approved', is_online: true, vehicle_type: 'motorcycle' }]
+  }, rpc: {
+    expire_and_redispatch: 0, rider_available_jobs: [], rider_jobs: [{
+      assignment_id: 'a1', status: 'accepted', expires_at: SOON, order_no: 'JD-CLAIMED',
+      order_status: 'ready', merchant_name: 'Mama Chapati Hub', merchant_address: 'Gate A',
+      merchant_lat: -1.1, merchant_lng: 37.0, drop_address: 'Gate C Hostel', drop_lat: -1.11, drop_lng: 37.01,
+      rider_fee_kes: 70, cash_to_collect_kes: 240
+    }], rider_earnings: [{ today_kes: 0, week_kes: 0, month_kes: 0, delivered_total: 0 }],
+    rider_cash_position: [{ owed_kes: 0, collected_kes: 0, remitted_kes: 0 }]
+  } }, {}, async (page, log) => {
+    await page.locator('article', { hasText: 'JD-CLAIMED' }).getByRole('button', { name: 'Release delivery' }).click();
+    await page.waitForTimeout(150);
+    const release = (await log()).rpc.find(x => x.name === 'rider_release_job');
+    ok(release && release.args.p_assignment_id === 'a1' && release.args.p_reason === 'test reason', 'rider can release an accepted delivery before pickup');
+  });
+
   await scenario(browser, 'Admin access gate', 'app/admin/layout.js', { session: { user }, tables: {}, rpcErr: { admin_dashboard: 'not authorized' } }, {}, async (page) => {
     await page.waitForTimeout(300); ok((await page.textContent('body')).includes('You need an admin account'), 'non-admin is told admin access is required');
   });
