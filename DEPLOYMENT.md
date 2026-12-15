@@ -1,20 +1,69 @@
-# Deployment guide
+# Deployment guide — Cloudflare Workers
 
-1. **Backend.** Supabase project `vvgtvtgnhgpiymnbpqxx` has migrations 001-014, the merchant commercial-settings migration, and the 15 Dec 2026 release security-hardening migration applied. The six deployed Edge Function sources and configuration are now tracked under `supabase/functions/` and `supabase/config.toml`.
-   (mpesa-stk-push, mpesa-callback, mpesa-status, card-checkout, card-webhook, notify-dispatch). Original SQL files 001-014 were not included in the supplied archive; see `supabase/README.md` for the migration-history limitation and safe schema-baseline recovery steps.
-2. **Website.** Push this folder to GitHub, import it in Vercel (framework: Next.js). Add the three variables from ENVIRONMENT.md.
-3. **Auth settings (Supabase > Authentication).** Site URL = your domain; add `http://localhost:3000` as a redirect URL for dev.
-   Turn on "Leaked password protection". Keep email confirmation ON in production.
-4. **First admin.** Sign up in the app, then in the SQL editor:
-   `insert into public.user_roles (user_id, role) select id, 'super_admin' from auth.users where email = 'you@example.com';`
-5. **Launch configuration (as admin).**
-   - /admin/zones: add Juja, Gate A, etc. with coordinates, radius, delivery fee and rider share %.
-   - /admin/pricing: set category commission % (all start at 0%). Optional peak-hour surcharges.
-   - /admin/requests: set parcel and boda pricing (customers cannot book until set).
-   - Give launch merchants a promotional commission (e.g. 0% for 90 days) from the merchant card in /admin.
-6. **Payments.** Add secrets (ENVIRONMENT.md). M-Pesa: sandbox end-to-end first, then switch MPESA_ENV=production with your live shortcode.
-7. **Notifications.** Schedule `notify-dispatch` every minute (Supabase > Integrations > Cron, or any scheduler) with header `x-cron-secret`.
-8. **Before real money.** Use a separate Supabase project for staging; never run tests against production data. Enable daily backups (Supabase Pro) once you have real orders.
-9. **Cash on delivery.** Riders collect cash. /admin/finance > "Rider cash to collect" shows what each rider owes; record each handover (amount + M-Pesa/bank reference) there. Rider payouts (their fee share) are paid separately from Settlements & payouts.
-10. **Push.** Generate keys with `npx web-push generate-vapid-keys`; set NEXT_PUBLIC_VAPID_PUBLIC_KEY in Vercel and VAPID_* secrets in Supabase. Push needs https.
-11. **Tests.** `npm run test:ui` before each deploy. Migrations now run 001-014.
+## 1. Hosting target
+
+Deploy this Next.js 15 App Router application to **Cloudflare Workers** using the OpenNext Cloudflare adapter. Do not use Cloudflare Pages for this full-stack app.
+
+- Build adapter: `@opennextjs/cloudflare`
+- Worker config: `wrangler.jsonc`
+- Node.js: 22.19.0 or newer
+- Preview branch: `release/jujadash-2026-12-14`
+- Keep the GitHub pull request in draft until preview and staging end-to-end tests pass.
+
+## 2. Preview environment first
+
+Create a Cloudflare Worker from the GitHub repository `selimrop-tech/jujadash`, using branch `release/jujadash-2026-12-14`.
+
+Build command: `npm run build:cloudflare`
+
+Deploy command: `npx opennextjs-cloudflare deploy`
+
+Set the build/runtime Node.js version to 22.19.0 or newer.
+
+Configure these Worker variables for the **staging** Supabase project only:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SITE_URL` (the Cloudflare preview URL after the first deployment)
+- `NEXT_PUBLIC_PAYMENT_METHODS=cod`
+
+Do not place Supabase service-role keys, M-Pesa secrets, card-provider secrets, or private VAPID keys in any `NEXT_PUBLIC_*` variable. Payment-provider secrets remain in Supabase Edge Function secrets. Start with COD only.
+
+## 3. Supabase Auth
+
+In the staging Supabase project, set the Site URL to the Cloudflare preview URL and add the exact preview URL plus required auth callback paths to the allowed redirect URLs. Verify signup, login, logout, password reset, and session persistence.
+
+## 4. Required staging acceptance test
+
+Before production:
+1. Customer signup/login.
+2. Customer places a COD order.
+3. Merchant receives and accepts the order.
+4. Rider is assigned and sees the delivery.
+5. Rider marks pickup and completion.
+6. Customer can see the correct order status.
+7. Admin can see the order and financial records.
+8. Confirm no test data was written to production.
+
+## 5. Production cutover
+
+Only after staging passes and the owner approves:
+- Set production Supabase URL and publishable/anon key as Worker variables.
+- Set production `NEXT_PUBLIC_SITE_URL` and Supabase Auth Site URL/redirect allowlist to the production domain.
+- Keep `NEXT_PUBLIC_PAYMENT_METHODS=cod` until M-Pesa/card credentials and provider callbacks have been separately verified.
+- Do not merge the release PR or switch production traffic without explicit owner approval.
+
+## 6. Supabase backend status
+
+Production Supabase project `vvgtvtgnhgpiymnbpqxx` has migrations 001–014, the merchant commercial-settings migration, and the 15 Dec 2026 release security-hardening migration applied. Six deployed Edge Function sources and configuration are tracked under `supabase/functions/` and `supabase/config.toml`.
+
+Original SQL files 001–014 were not included in the supplied archive; see `supabase/README.md` for the migration-history limitation and safe schema-baseline recovery steps.
+
+## 7. Launch configuration after acceptance
+
+- Configure Juja zones, coordinates, radii, delivery fees and rider shares in `/admin/zones`.
+- Set category commissions and pricing in `/admin/pricing`.
+- Set parcel and boda pricing in `/admin/requests`.
+- Configure launch merchant promotions in `/admin`.
+- Keep COD as the initial payment method. Do not enable live online payments until separately tested.
+- Schedule `notify-dispatch` every minute using the configured `x-cron-secret` in Supabase.
