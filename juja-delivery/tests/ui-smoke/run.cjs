@@ -84,6 +84,26 @@ async function scenario(browser, title, rel, fixtures, params, body) {
       ok((await log()).ops.some(o => o.table === 'products' && o.op === 'insert' && o.payload.price_kes === 20), 'product insert sent');
     });
 
+  await scenario(browser, 'Merchant express delivery', 'app/merchant/deliveries/page.js', {
+    session: { user }, tables: {
+      merchants: [{ id: 'm1', owner_id: 'u1', name: 'Mama Chapati Hub', status: 'active', address_text: 'Gate A', lat: -1.1, lng: 37.0 }],
+      merchant_staff: [], delivery_requests: []
+    }, rpc: { quote_delivery: [{ distance_km: 2.2, fee_kes: 95, rider_fee_kes: 76 }], book_merchant_delivery: 'JP-000099' }
+  }, {}, async (page, log) => {
+    await page.fill('label:has-text("Recipient address") input', 'Gate C Hostel');
+    await page.fill('label:has-text("Destination latitude") input', '-1.1');
+    await page.fill('label:has-text("Destination longitude") input', '37.02');
+    await page.click('button:has-text("Calculate delivery fee")'); await page.waitForTimeout(200);
+    ok((await page.textContent('body')).includes('KES 95'), 'merchant receives a delivery quote');
+    await page.fill('label:has-text("Recipient name") input', 'Jane R');
+    await page.fill('label:has-text("Recipient phone") input', '0722000111');
+    await page.fill('label:has-text("Your business contact") input', '0712345678');
+    await page.click('button:has-text("Book business delivery")'); await page.waitForTimeout(250);
+    const b = (await log()).rpc.find(x => x.name === 'book_merchant_delivery');
+    ok(b && b.args.p_merchant_id === 'm1' && b.args.p_dlng === 37.02 && b.args.p_recipient_name === 'Jane R', 'merchant booking is bound to its shop and recipient');
+    ok((await page.textContent('body')).includes('JP-000099'), 'merchant sees the new tracking reference');
+  });
+
   await scenario(browser, 'Rider app', 'app/rider/page.js', { session: { user }, tables: { riders: [{ user_id: 'u1', status: 'approved', is_online: true, vehicle_type: 'motorcycle' }] },
     rpc: { rider_jobs: [{ assignment_id: 'a1', status: 'offered', expires_at: SOON, order_no: 'JD-000001', order_status: 'ready', merchant_name: 'Mama Chapati Hub', merchant_address: 'Gate A', merchant_lat: -1.1, merchant_lng: 37, drop_address: 'Gate C', drop_lat: -1.1, drop_lng: 37.02, customer_phone: null, notes: null, cash_to_collect_kes: 230, rider_fee_kes: 70 }], rider_earnings: [{ today_kes: 70, week_kes: 70, month_kes: 70, delivered_total: 1 }], rider_cash_position: [{ collected_kes: 530, remitted_kes: 200, owed_kes: 330 }], expire_and_redispatch: 0 } }, {}, async (page, log) => {
       const t = await page.textContent('body'); ok(t.includes('JD-000001') && t.includes('Offer') && t.includes('You earn KES 70') && t.includes('collect KES 230'), 'offer card with fee and cash to collect');
