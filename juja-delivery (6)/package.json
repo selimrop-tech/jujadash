@@ -1,0 +1,22 @@
+{
+  "name": "juja-delivery",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test:ui": "node tests/ui-smoke/run.cjs",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.47.10",
+    "next": "15.1.6",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "@playwright/test": "1.63.0"
+  }
+}
