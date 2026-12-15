@@ -212,3 +212,8 @@ body:not(:has(.home)) .row .btn{flex-shrink:0}
 @media(prefers-reduced-motion:reduce){
   body:not(:has(.home)) *{transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Keep the existing footer at the bottom on short pages. */
+body{min-height:100vh;display:flex;flex-direction:column}
+body>footer{margin-top:auto}
