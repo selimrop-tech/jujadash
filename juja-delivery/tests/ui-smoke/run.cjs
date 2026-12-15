@@ -62,7 +62,10 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     ok((await page.inputValue('label:has-text("Address / landmark") input')) === 'Gate A Hostel', 'saved default address is prefilled at checkout');
     ok(t.includes('peak-time') && t.includes('KES 230'), 'surge fee included in total (230)');
     await page.fill('input[placeholder="Discount code"]', 'save20'); await page.click('button:has-text("Apply")'); await page.waitForTimeout(200); ok((await page.textContent('body')).includes('−KES 20'), 'discount applied');
-    await page.fill('label:has-text("Address") input', 'Gate A hostel'); await page.fill('label:has-text("Phone") input', '0712345678');
+    await page.fill('label:has-text("Address / landmark") input', 'Gate A hostel');
+    ok((await page.inputValue('label:has-text("Delivery area") select')) === '', 'editing a saved address clears its old delivery zone');
+    await page.selectOption('label:has-text("Saved address") select', 'a1');
+    await page.fill('label:has-text("Phone") input', '0712345678');
     await page.selectOption('label:has-text("Payment") select', 'mpesa'); await page.click('button:has-text("Place order")'); await page.waitForTimeout(500);
     const l = await log(); const po = l.rpc.find(r => r.name === 'place_order');
     ok(po && po.args.p_items.length === 1 && po.args.p_items[0].qty === 2 && po.args.p_payment_method === 'mpesa' && po.args.p_code === 'SAVE20' && po.args.p_lat === -1.1 && po.args.p_lng === 37, 'place_order called with items, mpesa, code and saved coordinates');
