@@ -6,9 +6,9 @@ import { kes } from '@/lib/util';
 const METHODS = (process.env.NEXT_PUBLIC_PAYMENT_METHODS || 'cod').split(',').map(x => x.trim()).filter(x => ['cod', 'mpesa', 'card'].includes(x));
 export default function Store() {
   const { id } = useParams(); const router = useRouter();
-  const [m, setM] = useState(null); const [products, setProducts] = useState([]); const [zones, setZones] = useState([]);
+  const [m, setM] = useState(null); const [products, setProducts] = useState([]); const [zones, setZones] = useState([]); const [addresses, setAddresses] = useState([]);
   const [cart, setCart] = useState({}); const [msg, setMsg] = useState(null); const [busy, setBusy] = useState(false); const [saved, setSaved] = useState(new Set());
-  const [f, setF] = useState({ zone: '', address: '', phone: '', notes: '', pay: 'cod', code: '' });
+  const [f, setF] = useState({ zone: '', address: '', lat: '', lng: '', savedAddress: '', phone: '', notes: '', pay: 'cod', code: '' });
   const [disc, setDisc] = useState(0); const [feeInfo, setFeeInfo] = useState(null); const [when, setWhen] = useState('');
   const key = 'cart:' + id;
   useEffect(() => {
@@ -21,8 +21,14 @@ export default function Store() {
       setM(a.data || false); setProducts(b.data || []); setZones((c.data || []).map(x => x.delivery_zones).filter(Boolean));
       const { data: session } = await supabase.auth.getSession();
       if (session.session?.user) {
-        const { data: savedRows } = await supabase.from('wishlist_items').select('product_id').eq('user_id', session.session.user.id);
-        setSaved(new Set((savedRows || []).map(x => x.product_id)));
+        const [savedRows, addressRows] = await Promise.all([
+          supabase.from('wishlist_items').select('product_id').eq('user_id', session.session.user.id),
+          supabase.from('customer_addresses').select('id,label,address_text,lat,lng,zone_id,is_default').eq('user_id', session.session.user.id).order('created_at', { ascending: false })
+        ]);
+        setSaved(new Set((savedRows.data || []).map(x => x.product_id)));
+        setAddresses(addressRows.data || []);
+        const def = (addressRows.data || []).find(x => x.is_default);
+        if (def) setF(s => ({ ...s, savedAddress: def.id, address: def.address_text, lat: def.lat ?? '', lng: def.lng ?? '', zone: def.zone_id || s.zone }));
       }
       try { setCart(JSON.parse(localStorage.getItem(key) || '{}')); } catch {}
     })();
@@ -58,7 +64,7 @@ export default function Store() {
     const { data: s } = await supabase.auth.getSession();
     if (!s.session) return router.push('/login');
     setBusy(true);
-    const { data: oid, error } = await supabase.rpc('place_order', { p_merchant_id: id, p_zone_id: f.zone, p_address: f.address, p_lat: null, p_lng: null, p_phone: f.phone, p_notes: f.notes || null, p_payment_method: f.pay, p_code: f.code || null,
+    const { data: oid, error } = await supabase.rpc('place_order', { p_merchant_id: id, p_zone_id: f.zone, p_address: f.address, p_lat: f.lat === '' ? null : Number(f.lat), p_lng: f.lng === '' ? null : Number(f.lng), p_phone: f.phone, p_notes: f.notes || null, p_payment_method: f.pay, p_code: f.code || null,
       p_items: lines.map(([pid, l]) => ({ product_id: pid, qty: l.qty })) });
     if (error) { setBusy(false); return setMsg(error.message); }
     if (when && oid) await supabase.rpc('set_order_schedule', { p_order_id: oid, p_when: new Date(when).toISOString() });
@@ -97,8 +103,10 @@ export default function Store() {
                 <div><span>Subtotal</span><span>{kes(sub)}</span></div><div><span>Delivery{feeInfo?.surge_kes > 0 && ` (incl. ${kes(feeInfo.surge_kes)} peak-time)`}</span><span>{zone ? kes(fee) : '—'}</span></div>{disc > 0 && <div><span>Discount</span><span>−{kes(disc)}</span></div>}
                 <div className="total"><span>Total</span><span>{zone ? kes(sub + fee - disc) : '—'}</span></div></div>
               {zones.length === 0 ? <div className="msg err">This merchant has not set delivery areas yet.</div> : <>
+              {addresses.length > 0 && <label>Saved address<select value={f.savedAddress} onChange={e => { const a = addresses.find(x => x.id === e.target.value); setF(s => ({ ...s, savedAddress: e.target.value, address: a?.address_text || s.address, lat: a?.lat ?? '', lng: a?.lng ?? '', zone: a?.zone_id || s.zone })); }}><option value="">Enter a new address</option>{addresses.map(a => <option key={a.id} value={a.id}>{a.label} · {a.address_text}</option>)}</select></label>}
               <label>Delivery area<select required value={f.zone} onChange={e => setF({ ...f, zone: e.target.value })}><option value="">Choose…</option>{zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}</select></label>
-              <label>Address / landmark<input required minLength={3} value={f.address} onChange={e => setF({ ...f, address: e.target.value })} /></label>
+              <label>Address / landmark<input required minLength={3} value={f.address} onChange={e => setF({ ...f, address: e.target.value, savedAddress: '' })} /></label>
+              {addresses.length > 0 && <a className="muted" href="/account">Manage saved addresses</a>}
               <label>Phone<input required pattern="\+?[0-9 ]{9,16}" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
               {m.merchant_categories?.kind === 'laundry' && <label>Pickup / delivery time<input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)} /></label>}
               <label>{m.merchant_categories?.kind === 'laundry' ? 'Washing instructions' : 'Instructions'}<input maxLength={300} value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} /></label>
