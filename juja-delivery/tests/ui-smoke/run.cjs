@@ -54,6 +54,8 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     merchant_zones: [{ merchant_id: 'm1', delivery_zones: { id: 'z1', name: 'Gate A', base_delivery_fee_kes: 100 } }] }, rpc: { current_delivery_fee: [{ base_kes: 100, surge_kes: 30, total_kes: 130 }], place_order: 'order-1', validate_discount: 20 } };
   await scenario(browser, 'Storefront checkout', 'app/m/[id]/page.js', store, { id: 'm1' }, async (page, log) => {
     let t = await page.textContent('body'); ok(t.includes('Mama Chapati Hub') && t.includes('Only 3 left') && t.includes('Sold out'), 'products + stock labels');
+    await page.click('button[aria-label="Save to wishlist"]'); await page.waitForTimeout(150);
+    ok((await log()).ops.some(o => o.table === 'wishlist_items' && o.op === 'insert' && o.payload.user_id === 'u1' && o.payload.product_id === 'p1'), 'product saved to customer wishlist');
     await page.click('button[aria-label="Add one"]'); await page.click('button[aria-label="Add one"]'); t = await page.textContent('body'); ok(t.includes('KES 100'), 'cart subtotal 100');
     await page.selectOption('select >> nth=0', 'z1'); await page.waitForTimeout(300); t = await page.textContent('body');
     ok(t.includes('peak-time') && t.includes('KES 230'), 'surge fee included in total (230)');
@@ -63,6 +65,14 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     const l = await log(); const po = l.rpc.find(r => r.name === 'place_order');
     ok(po && po.args.p_items.length === 1 && po.args.p_items[0].qty === 2 && po.args.p_payment_method === 'mpesa' && po.args.p_code === 'SAVE20', 'place_order called with items, mpesa and code');
     ok(l.fn.some(f => f.n === 'mpesa-stk-push' && f.body.order_id === 'order-1'), 'M-Pesa prompt requested after order'); ok(l.nav.includes('/orders'), 'redirected to orders');
+  });
+
+  await scenario(browser, 'Customer wishlist', 'app/wishlist/page.js', { session: { user }, tables: {
+    wishlist_items: [{ id: 'w1', user_id: 'u1', product_id: 'p1', created_at: NOW, products: { id: 'p1', name: 'Chapati', price_kes: 50, description: null, image_url: null, merchant_id: 'm1', merchants: { name: 'Mama Chapati Hub' } } }]
+  } }, {}, async (page, log) => {
+    const t = await page.textContent('body'); ok(t.includes('Chapati') && t.includes('Mama Chapati Hub') && t.includes('KES 50'), 'saved product and merchant displayed');
+    await page.click('button:has-text("Remove")'); await page.waitForTimeout(150);
+    ok((await log()).ops.some(o => o.table === 'wishlist_items' && o.op === 'delete'), 'customer can remove a saved product');
   });
 
   const orders = [{ id: 'o1', order_no: 'JD-000001', status: 'placed', payment_method: 'mpesa', payment_status: 'pending', total_kes: 230, subtotal_kes: 100, delivery_fee_kes: 130, created_at: NOW, status_reason: null, merchants: { name: 'Mama Chapati Hub' }, order_items: [{ name: 'Chapati', qty: 2 }], order_secrets: { delivery_otp: '123456' } },
