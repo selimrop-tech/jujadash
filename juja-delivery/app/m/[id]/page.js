@@ -105,7 +105,7 @@ export default function Store() {
               {zones.length === 0 ? <div className="msg err">This merchant has not set delivery areas yet.</div> : <>
               {addresses.length > 0 && <label>Saved address<select value={f.savedAddress} onChange={e => { const a = addresses.find(x => x.id === e.target.value); setF(s => ({ ...s, savedAddress: e.target.value, address: a?.address_text || s.address, lat: a?.lat ?? '', lng: a?.lng ?? '', zone: a?.zone_id || s.zone })); }}><option value="">Enter a new address</option>{addresses.map(a => <option key={a.id} value={a.id}>{a.label} · {a.address_text}</option>)}</select></label>}
               <label>Delivery area<select required value={f.zone} onChange={e => setF({ ...f, zone: e.target.value })}><option value="">Choose…</option>{zones.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}</select></label>
-              <label>Address / landmark<input required minLength={3} value={f.address} onChange={e => setF({ ...f, address: e.target.value, savedAddress: '' })} /></label>
+              <label>Address / landmark<input required minLength={3} value={f.address} onChange={e => setF({ ...f, address: e.target.value, savedAddress: '', lat: '', lng: '', zone: '' })} /></label>
               {addresses.length > 0 && <a className="muted" href="/account">Manage saved addresses</a>}
               <label>Phone<input required pattern="\+?[0-9 ]{9,16}" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
               {m.merchant_categories?.kind === 'laundry' && <label>Pickup / delivery time<input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)} /></label>}
