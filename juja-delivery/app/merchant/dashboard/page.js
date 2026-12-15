@@ -6,14 +6,26 @@ import { upload, publicUrl } from '@/lib/upload';
 const NEXT = { placed: ['accepted', 'rejected'], accepted: ['preparing'], preparing: ['ready'] };
 export default function Dashboard() {
   const [m, setM] = useState(undefined); const [products, setProducts] = useState([]); const [zones, setZones] = useState([]);
-  const [mine, setMine] = useState(new Set()); const [orders, setOrders] = useState([]); const [err, setErr] = useState(null);
+  const [mine, setMine] = useState(new Set()); const [orders, setOrders] = useState([]); const [err, setErr] = useState(null); const [isOwner, setIsOwner] = useState(false);
   const [rev, setRev] = useState(null); const [sett, setSett] = useState([]);
   const [np, setNp] = useState({ name: '', price_kes: '', stock_qty: '' });
   const load = useCallback(async () => {
     const { data: s } = await supabase.auth.getSession();
     if (!s.session) return setM(null);
+    let mm = null;
     const { data: ms } = await supabase.from('merchants').select('*,merchant_categories(default_commission_bps)').eq('owner_id', s.session.user.id).limit(1);
-    const mm = ms?.[0]; if (!mm) return setM(null); setM(mm);
+    mm = ms?.[0] || null;
+    if (!mm) {
+      const { data: staff } = await supabase.from('merchant_staff').select('merchant_id').eq('user_id', s.session.user.id).limit(1);
+      const merchantId = staff?.[0]?.merchant_id;
+      if (merchantId) {
+        const { data: memberMerchant } = await supabase.from('merchants').select('*,merchant_categories(default_commission_bps)').eq('id', merchantId).maybeSingle();
+        mm = memberMerchant || null;
+      }
+    }
+    if (!mm) return setM(null);
+    setIsOwner(mm.owner_id === s.session.user.id);
+    setM(mm);
     const [p, z, mz, o] = await Promise.all([
       supabase.from('products').select('*').eq('merchant_id', mm.id).order('name'),
       supabase.from('delivery_zones').select('id,name,base_delivery_fee_kes'),
@@ -37,6 +49,7 @@ export default function Dashboard() {
   return (
     <main className="wrap">
       <h2>{m.name} <span className={'tag' + (m.status === 'active' ? '' : ' off')}>{m.status}</span></h2>
+      <div className="row" style={{ marginBottom: 12 }}><a className="btn ghost" href="/merchant/deliveries">JujaDash Express · Send a delivery ↗</a></div>
       {m.status !== 'active' && <div className="msg err">Your store is {m.status}. You can prepare products and delivery areas now; customers see the store only after admin approval.</div>}
       {err && <div className="msg err">{err}</div>}
       {(() => { const promo = m.promo_commission_bps != null && new Date(m.promo_ends_at) > new Date(); const bps = promo ? m.promo_commission_bps : (m.commission_bps_override ?? m.merchant_categories?.default_commission_bps ?? 0);
@@ -44,7 +57,7 @@ export default function Dashboard() {
       <div className="grid" style={{marginBottom:0}}>
         <div className="card"><div className="muted">Open orders</div><h3 style={{fontSize:28}}>{orders.filter(o => ['placed','accepted','preparing','ready'].includes(o.status)).length}</h3></div>
         <div className="card"><div className="muted">Delivered earnings (after commission)</div><h3 style={{fontSize:28}}>{kes(revenue)}</h3></div>
-        <div className="card"><div className="muted">Store</div><button className="btn" disabled={m.status !== 'active'} onClick={() => run(() => supabase.from('merchants').update({ is_open: !m.is_open }).eq('id', m.id))}>{m.is_open ? 'Open — click to close' : 'Closed — click to open'}</button></div>
+        <div className="card"><div className="muted">Store</div><button className="btn" disabled={m.status !== 'active' || !isOwner} onClick={() => run(() => supabase.from('merchants').update({ is_open: !m.is_open }).eq('id', m.id))}>{m.is_open ? 'Open — click to close' : 'Closed — click to open'}</button></div>
       </div>
       <div className="row" style={{marginBottom:8}}>
         <label className="btn ghost">Logo{m.logo_url ? ' ✓' : ''}<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => pic(e.target.files[0], url => supabase.from('merchants').update({ logo_url: url }).eq('id', m.id))} /></label>
