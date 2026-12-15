@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 const { admin, anonClient, asUser, makeUser, loginUI, answerDialogs } = require('./helpers.cjs');
 
 const run = Date.now().toString(36), PW = 'Test-pass-12345!';
-const u = { customer: `cust+${run}@e2e.test`, owner: `owner+${run}@e2e.test`, admin: `admin+${run}@e2e.test`, rider: `rider+${run}@e2e.test`, stranger: `stranger+${run}@e2e.test`, newcomer: `new+${run}@e2e.test` };
+const u = { customer: `cust+${run}@e2e.test`, owner: `owner+${run}@e2e.test`, admin: `admin+${run}@e2e.test`, rider: `rider+${run}@e2e.test`, rider2: `rider2+${run}@e2e.test`, stranger: `stranger+${run}@e2e.test`, newcomer: `new+${run}@e2e.test` };
 const S = { zoneName: `E2E Zone ${run}`, shop: `E2E Kitchen ${run}`, product: 'E2E Chapati' };   // shared state across tests
 test.describe.configure({ mode: 'serial' });
 const db = () => admin();
@@ -18,8 +18,8 @@ test.beforeAll(async () => {
   const { data: cat } = await c.from('merchant_categories').select('id,slug').eq('slug', 'restaurants').single(); S.cat = cat.id;
   await c.from('merchant_categories').update({ default_commission_bps: 1000 }).eq('id', cat.id);          // 10% (staging only)
   const { data: z } = await c.from('delivery_zones').insert({ name: S.zoneName, slug: `e2e-zone-${run}`, center_lat: -1.1, center_lng: 37.0, radius_m: 5000, base_delivery_fee_kes: 100, rider_share_bps: 7000 }).select('id').single(); S.zone = z.id;
-  await c.from('riders').insert({ user_id: ids.rider, vehicle_type: 'motorcycle', emergency_contact_name: 'Kin', emergency_contact_phone: '0700000000', status: 'approved', is_online: true });
-  await c.from('rider_locations').insert({ rider_id: ids.rider, lat: -1.1, lng: 37.0 });
+  await c.from('riders').insert([{ user_id: ids.rider, vehicle_type: 'motorcycle', emergency_contact_name: 'Kin', emergency_contact_phone: '0700000000', status: 'approved', is_online: true }, { user_id: ids.rider2, vehicle_type: 'motorcycle', emergency_contact_name: 'Kin Two', emergency_contact_phone: '0700000001', status: 'approved', is_online: true }]);
+  await c.from('rider_locations').insert([{ rider_id: ids.rider, lat: -1.1, lng: 37.0 }, { rider_id: ids.rider2, lat: -1.101, lng: 37.001 }]);
 });
 
 test('01 customer registration', async ({ page }) => {
@@ -95,16 +95,27 @@ test('10 merchant accepts and prepares the order', async ({ page }) => {
   await card.getByRole('button', { name: 'Accept' }).click(); await poll(async () => (await db().from('orders').select('status').eq('id', S.order.id).single()).data.status).toBe('accepted');
   await card.getByRole('button', { name: 'Start preparing' }).click(); await poll(async () => (await db().from('orders').select('status').eq('id', S.order.id).single()).data.status).toBe('preparing');
 });
-test('11 rider is assigned when the order is ready', async ({ page }) => {
+test('11 every available rider sees the same open delivery', async ({ page }) => {
   await loginUI(page, u.owner, PW); await page.goto('/merchant/dashboard');
   await page.locator('article', { hasText: S.order.order_no }).getByRole('button', { name: 'Mark ready' }).click();
-  await poll(async () => (await db().from('delivery_assignments').select('status,rider_id').eq('order_id', S.order.id).eq('status', 'offered')).data?.[0]?.rider_id).toBe(S.ids.rider);
+  const riderA = await asUser(u.rider, PW), riderB = await asUser(u.rider2, PW);
+  const [a, b] = await Promise.all([riderA.rpc('rider_available_jobs'), riderB.rpc('rider_available_jobs')]);
+  expect(a.error).toBeNull(); expect(b.error).toBeNull();
+  expect(a.data.some(j => j.job_id === S.order.id && j.job_type === 'order')).toBe(true);
+  expect(b.data.some(j => j.job_id === S.order.id && j.job_type === 'order')).toBe(true);
+  expect((await db().from('delivery_assignments').select('id').eq('order_id', S.order.id)).data).toHaveLength(0);
 });
-test('12 rider accepts the delivery', async ({ page }) => {
+test('12 first rider to accept wins and the job is removed from the pool', async ({ page }) => {
   await loginUI(page, u.rider, PW); await page.goto('/rider');
-  await page.locator('article', { hasText: S.order.order_no }).getByRole('button', { name: 'Accept' }).click();
+  await page.locator('article', { hasText: S.order.order_no }).getByRole('button', { name: 'Accept delivery' }).click();
   await poll(async () => (await db().from('orders').select('rider_id,rider_payable_kes').eq('id', S.order.id).single()).data.rider_id).toBe(S.ids.rider);
-  expect((await db().from('orders').select('rider_payable_kes').eq('id', S.order.id).single()).data.rider_payable_kes).toBe(70);   // 70% of 100
+  expect((await db().from('orders').select('rider_payable_kes').eq('id', S.order.id).single()).data.rider_payable_kes).toBe(70);
+  const assignment = (await db().from('delivery_assignments').select('id,status,rider_id').eq('order_id', S.order.id).single()).data;
+  expect(assignment.status).toBe('accepted'); expect(assignment.rider_id).toBe(S.ids.rider);
+  const riderB = await asUser(u.rider2, PW);
+  const losingClaim = await riderB.rpc('rider_claim_job', { p_job_type: 'order', p_job_id: S.order.id });
+  expect(losingClaim.error).not.toBeNull();
+  expect((await riderB.rpc('rider_available_jobs')).data.some(j => j.job_id === S.order.id)).toBe(false);
 });
 test('13 customer can track the rider', async ({ page }) => {
   const rider = await asUser(u.rider, PW); await rider.from('rider_locations').upsert({ rider_id: S.ids.rider, lat: -1.101, lng: 37.001 });
