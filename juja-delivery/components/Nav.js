@@ -13,9 +13,11 @@ export default function Nav() {
     async function load(session) {
       const u = session?.user ?? null; setUser(u);
       if (!u) return setHas({ admin: false, merchant: false, rider: false });
-      const [r, m, d] = await Promise.all([supabase.from('user_roles').select('role').eq('user_id', u.id),
-        supabase.from('merchants').select('id').eq('owner_id', u.id).limit(1), supabase.from('riders').select('user_id').eq('user_id', u.id).limit(1)]);
-      setHas({ admin: (r.data || []).some(x => x.role === 'admin' || x.role === 'super_admin'), merchant: (m.data || []).length > 0, rider: (d.data || []).length > 0 });
+      const [r, m, staff, d] = await Promise.all([supabase.from('user_roles').select('role').eq('user_id', u.id),
+        supabase.from('merchants').select('id').eq('owner_id', u.id).limit(1),
+        supabase.from('merchant_staff').select('merchant_id').eq('user_id', u.id).limit(1),
+        supabase.from('riders').select('user_id').eq('user_id', u.id).limit(1)]);
+      setHas({ admin: (r.data || []).some(x => x.role === 'admin' || x.role === 'super_admin'), merchant: (m.data || []).length > 0 || (staff.data || []).length > 0, rider: (d.data || []).length > 0 });
     }
     supabase.auth.getSession().then(({ data }) => load(data.session));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => load(s));
@@ -38,7 +40,7 @@ export default function Nav() {
       <Link href="/" className="logo">JujaDash</Link><span className="sp" />
       <Link href="/send" className="muted">Send parcel</Link>
       {user && <Link href="/orders" className="muted">Orders</Link>}
-      {has.merchant ? <Link href="/merchant/dashboard" className="muted">My shop</Link> : <Link href="/merchant/apply" className="muted">Sell on JujaDash</Link>}
+      {has.merchant ? <><Link href="/merchant/dashboard" className="muted">My shop</Link><Link href="/merchant/deliveries" className="muted">Express</Link></> : <Link href="/merchant/apply" className="muted">Sell on JujaDash</Link>}
       {has.rider ? <Link href="/rider" className="muted">Rider</Link> : <Link href="/rider" className="muted">Ride with us</Link>}
       {has.admin && <Link href="/admin" className="muted">Admin</Link>}
       <Link href="/support" className="muted">Help</Link>
