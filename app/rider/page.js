@@ -14,7 +14,7 @@ export default function Rider() {
     setUser(s.session?.user ?? null); if (!s.session) return;
     const { data: r } = await supabase.from('riders').select('*').eq('user_id', s.session.user.id).maybeSingle();
     setRider(r || null); if (!r || r.status !== 'approved') return;
-    await supabase.rpc('expire_and_redispatch');
+    if (r.is_online) await supabase.rpc('expire_and_redispatch');
     const [j, e, c] = await Promise.all([supabase.rpc('rider_jobs'), supabase.rpc('rider_earnings'), supabase.rpc('rider_cash_position')]);
     setJobs(j.data || []); setEarn(e.data?.[0] || null); setCash(c.data?.[0] || null);
   }, []);
