@@ -7,7 +7,7 @@ const METHODS = (process.env.NEXT_PUBLIC_PAYMENT_METHODS || 'cod').split(',').ma
 export default function Store() {
   const { id } = useParams(); const router = useRouter();
   const [m, setM] = useState(null); const [products, setProducts] = useState([]); const [zones, setZones] = useState([]);
-  const [cart, setCart] = useState({}); const [msg, setMsg] = useState(null); const [busy, setBusy] = useState(false);
+  const [cart, setCart] = useState({}); const [msg, setMsg] = useState(null); const [busy, setBusy] = useState(false); const [saved, setSaved] = useState(new Set());
   const [f, setF] = useState({ zone: '', address: '', phone: '', notes: '', pay: 'cod', code: '' });
   const [disc, setDisc] = useState(0); const [feeInfo, setFeeInfo] = useState(null); const [when, setWhen] = useState('');
   const key = 'cart:' + id;
@@ -19,6 +19,11 @@ export default function Store() {
         supabase.from('merchant_zones').select('delivery_zones(id,name,base_delivery_fee_kes)').eq('merchant_id', id),
       ]);
       setM(a.data || false); setProducts(b.data || []); setZones((c.data || []).map(x => x.delivery_zones).filter(Boolean));
+      const { data: session } = await supabase.auth.getSession();
+      if (session.session?.user) {
+        const { data: savedRows } = await supabase.from('wishlist_items').select('product_id').eq('user_id', session.session.user.id);
+        setSaved(new Set((savedRows || []).map(x => x.product_id)));
+      }
       try { setCart(JSON.parse(localStorage.getItem(key) || '{}')); } catch {}
     })();
   }, [id, key]);
@@ -33,6 +38,20 @@ export default function Store() {
     setMsg(null); setDisc(0); if (!f.code) return;
     const { data, error } = await supabase.rpc('validate_discount', { p_code: f.code, p_subtotal: sub });
     if (error) return setMsg(error.message); setDisc(data);
+  }
+  async function toggleWishlist(p) {
+    const { data: session } = await supabase.auth.getSession();
+    const u = session.session?.user;
+    if (!u) return router.push('/login');
+    if (saved.has(p.id)) {
+      const { error } = await supabase.from('wishlist_items').delete().eq('user_id', u.id).eq('product_id', p.id);
+      if (error) return setMsg(error.message);
+      setSaved(s => { const n = new Set(s); n.delete(p.id); return n; });
+    } else {
+      const { error } = await supabase.from('wishlist_items').insert({ user_id: u.id, product_id: p.id });
+      if (error) return setMsg(error.message);
+      setSaved(s => new Set([...s, p.id]));
+    }
   }
   async function order(e) {
     e.preventDefault(); setMsg(null);
@@ -64,7 +83,10 @@ export default function Store() {
               {p.image_url && <img src={p.image_url} alt={p.name} loading="lazy" width={72} height={72} style={{objectFit:'cover',borderRadius:10}} onError={e => { e.currentTarget.style.display = 'none'; }} />}
               <div style={{flex:1}}><h3>{p.name}</h3>{p.description && <div className="muted">{p.description}</div>}<strong>{kes(p.price_kes)}</strong>
                 {p.stock_qty !== null && p.stock_qty <= 5 && <div className="muted">{p.stock_qty === 0 ? 'Out of stock' : `Only ${p.stock_qty} left`}</div>}</div>
-              {p.stock_qty === 0 ? <span className="tag off">Sold out</span> : <div className="qty"><button onClick={() => add(p, -1)} aria-label="Remove one">−</button><span>{cart[p.id]?.qty || 0}</span><button onClick={() => add(p, 1)} aria-label="Add one">+</button></div>}
+              <div className="row" style={{marginTop:0,alignItems:'center'}}>
+                <button className="btn ghost" type="button" aria-label={saved.has(p.id) ? 'Remove from wishlist' : 'Save to wishlist'} onClick={() => toggleWishlist(p)}>{saved.has(p.id) ? '♥ Saved' : '♡ Save'}</button>
+                {p.stock_qty === 0 ? <span className="tag off">Sold out</span> : <div className="qty"><button onClick={() => add(p, -1)} aria-label="Remove one">−</button><span>{cart[p.id]?.qty || 0}</span><button onClick={() => add(p, 1)} aria-label="Add one">+</button></div>}
+              </div>
             </div>))}</div>
         </div>
         <aside className="card" style={{position:'sticky',top:76}}>
