@@ -1,9 +1,7 @@
 # Deployment guide
 
-1. **Backend (already built).** Supabase project `vvgtvtgnhgpiymnbpqxx` has migrations 001-014 applied and 6 edge functions deployed
-   (mpesa-stk-push, mpesa-callback, mpesa-status, card-checkout, card-webhook, notify-dispatch). To keep the SQL in git:
-   `supabase login && supabase link --project-ref vvgtvtgnhgpiymnbpqxx && supabase db pull` (writes exact migration files) and
-   `supabase functions download <name>` for each function.
+1. **Backend.** Supabase project `vvgtvtgnhgpiymnbpqxx` has migrations 001-014, the merchant commercial-settings migration, and the 15 Dec 2026 release security-hardening migration applied. The six deployed Edge Function sources and configuration are now tracked under `supabase/functions/` and `supabase/config.toml`.
+   (mpesa-stk-push, mpesa-callback, mpesa-status, card-checkout, card-webhook, notify-dispatch). Original SQL files 001-014 were not included in the supplied archive; see `supabase/README.md` for the migration-history limitation and safe schema-baseline recovery steps.
 2. **Website.** Push this folder to GitHub, import it in Vercel (framework: Next.js). Add the three variables from ENVIRONMENT.md.
 3. **Auth settings (Supabase > Authentication).** Site URL = your domain; add `http://localhost:3000` as a redirect URL for dev.
    Turn on "Leaked password protection". Keep email confirmation ON in production.
