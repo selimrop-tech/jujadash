@@ -107,6 +107,19 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     ok(ins && ins.payload.code === 'JUJA10' && ins.payload.percent_bps === 1000 && ins.payload.min_order_kes === 500, 'admin can create a percentage discount code');
   });
 
+  await scenario(browser, 'Admin delivery pricing', 'app/admin/pricing/page.js', { tables: {
+    merchant_categories: [], surge_rules: [], pricing_rules: []
+  } }, {}, async (page, log) => {
+    await page.fill('label:has-text("Base fee") input >> nth=0', '80');
+    await page.fill('label:has-text("Per km") input >> nth=0', '20');
+    await page.fill('label:has-text("Minimum fee") input >> nth=0', '100');
+    await page.fill('label:has-text("Rider share") input >> nth=0', '70');
+    await page.check('label:has-text("Activate this service") input >> nth=0');
+    await page.click('button:has-text("Create parcel rates")'); await page.waitForTimeout(150);
+    const up = (await log()).ops.find(o => o.table === 'pricing_rules' && o.op === 'upsert');
+    ok(up && up.payload.service === 'parcel' && up.payload.base_fee_kes === 80 && up.payload.per_km_kes === 20 && up.payload.rider_share_bps === 7000 && up.payload.is_active, 'admin can configure and activate parcel pricing');
+  });
+
   const orders = [{ id: 'o1', order_no: 'JD-000001', status: 'placed', payment_method: 'mpesa', payment_status: 'pending', total_kes: 230, subtotal_kes: 100, delivery_fee_kes: 130, created_at: NOW, status_reason: null, merchants: { name: 'Mama Chapati Hub' }, order_items: [{ name: 'Chapati', qty: 2 }], order_secrets: { delivery_otp: '123456' } },
     { id: 'o2', order_no: 'JD-000002', status: 'delivered', payment_method: 'cod', payment_status: 'paid', total_kes: 180, subtotal_kes: 80, delivery_fee_kes: 100, created_at: NOW, merchants: { name: 'Mama Chapati Hub' }, order_items: [{ name: 'Tea', qty: 1 }], order_secrets: null }];
   await scenario(browser, 'Customer orders', 'app/orders/page.js', { session: { user }, tables: { orders } }, {}, async (page, log) => {
