@@ -20,7 +20,7 @@ concurrency:
 jobs:
   ui-and-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: juja-delivery
@@ -37,10 +37,17 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser UI smoke tests
         run: npm run test:ui
-      - name: Run production build
+      - name: Run Next.js production build
         run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: https://jujadash-git-redesign-homepage-premium-selimrop-tech.vercel.app
+          NEXT_PUBLIC_PAYMENT_METHODS: cod
+          NEXT_PUBLIC_SUPABASE_URL: https://kxkpcyfmtqmjjmsfjihv.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_6sjpUJKwGMnWFyIrmuE82g_XO4p4KoY
+      - name: Build Cloudflare Worker bundle
+        run: npm run cf:build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://jujadash-preview.example.workers.dev
           NEXT_PUBLIC_PAYMENT_METHODS: cod
           NEXT_PUBLIC_SUPABASE_URL: https://kxkpcyfmtqmjjmsfjihv.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_6sjpUJKwGMnWFyIrmuE82g_XO4p4KoY
