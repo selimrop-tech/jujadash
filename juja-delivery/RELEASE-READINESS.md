@@ -1,0 +1,51 @@
+# JujaDash release readiness
+
+## Current candidate
+
+- Preview branch: `redesign/homepage-premium`
+- Preview: https://jujadash-git-redesign-homepage-premium-selimrop-tech.vercel.app
+- Production is unchanged: `main` remains on the existing deployment.
+- Automated validation on the candidate revision: 76 UI checks passed, 0 failed; Next.js production build passed.
+- The preview uses the isolated staging Supabase project. Do not promote this preview deployment directly to production.
+
+## Included in this release candidate
+
+- Premium customer homepage and responsive navigation.
+- Merchant storefronts, product catalogue, cart, checkout, order history and tracking.
+- Merchant application, dashboard, product/order management and merchant staff access.
+- Merchant Express dispatch: quote, book, auto-dispatch, track rider, share handover code and view history.
+- Customer parcel/boda courier requests, rider workspace, delivery OTP and admin dispatch controls.
+- Customer account profile and saved delivery addresses, including checkout prefill.
+- Customer wishlist and public deals page.
+- Admin discount-code management, category activation, parcel/boda pricing, delivery zones, finance and trust tools.
+- SEO category landing pages and sitemap entries.
+- Additive database migrations 015 through 019.
+
+## Required before real production orders
+
+The production database was inspected and currently has:
+- No registered users and no administrator role.
+- No approved riders or active merchants.
+- No available products.
+- No active delivery zones.
+- No active parcel/boda pricing rules.
+
+This is why a successful build is not the same as a live, order-ready marketplace.
+
+1. Create and confirm the owner account after the production deployment is available.
+2. Run `supabase/bootstrap_first_admin.sql` in the production SQL Editor after replacing the placeholder email. This grants the first account the super-admin role only if no admin exists.
+3. Apply migrations 015, 016, 017, 018 and 019 to the production database in that order before deploying code that uses them.
+4. Sign in to the admin area, create the real Juja delivery zones and configure parcel/boda pricing. Do not activate a zone or rate until the actual coverage and fees are decided.
+5. Onboard and approve real merchants, upload genuine product photos/prices, and approve riders with the required documents.
+6. The current production payment-method setting is cash on delivery. M-Pesa and card Edge Functions exist, but provider credentials, callback configuration and a live payment test must be verified before enabling them.
+7. The notification Edge Function exists. Verify provider secrets and scheduled invocation before promising automatic SMS/email/push notifications.
+
+## Scope still not represented as a live service
+
+- Passenger boda-boda ride-hailing is not the same as courier dispatch. This release supports parcel/boda courier jobs, not passenger rides. Passenger rides should be added only after a separate driver-licence, passenger-insurance and safety workflow is verified.
+- A customer wallet and native Android/iOS apps are not part of this release. The website is a responsive installable PWA.
+- Live external payment and automated messaging are not certified by the current COD-only preview.
+
+## Deployment safety
+
+Merge the reviewed branch to `main` only after approval. Build the production deployment from `main` using the existing production Supabase environment variables. Do not use the preview deployment as the production deployment because its branch-scoped variables intentionally point to staging.
