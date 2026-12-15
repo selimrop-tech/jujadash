@@ -29,7 +29,7 @@ The live database reports these applied migration records:
 - 20261214153329 — admin_merchant_commercial_settings_release
 - 20261215055246 — release_security_hardening_20261215
 
-The Supabase migration-history API returns version/name records, not the original SQL text. The original SQL files for 001–014 were not present in the uploaded application archive or this repository, so this repository does **not** fabricate them. The deployed merchant commercial-settings migration (015) and the release security-hardening migration are now checked in. The current database TypeScript definitions are captured in `database.types.ts`.
+The Supabase migration-history API returns version/name records, not the original SQL text. The original SQL files for 001–014 were not present in the uploaded application archive or this repository, so this repository does **not** fabricate them. The deployed merchant commercial-settings migration (015) has been reconstructed from the live function definitions and grants; the release security-hardening migration is checked in under its exact applied version. The current database TypeScript definitions are captured in `database.types.ts`.
 
 Before treating this repository as the sole reproducible infrastructure source, use the Supabase CLI against a controlled copy to pull a schema baseline and reconcile it with this migration history. Never reset or re-seed the production database to reconstruct old migrations.
 
