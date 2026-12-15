@@ -16,6 +16,7 @@
 - Merchant application, dashboard, product/order management and merchant staff access.
 - Merchant Express dispatch: quote, book, auto-dispatch, track rider, share handover code and view history.
 - Customer parcel/boda courier requests, rider workspace, delivery OTP and admin dispatch controls.
+- Food, groceries, supermarket, gas, drinks, bakery, dairy and breakfast merchant categories, plus a laundry merchant category.
 - Customer account profile and saved delivery addresses, including checkout prefill.
 - Customer wishlist and public deals page.
 - Admin discount-code management, category activation, parcel/boda pricing, delivery zones, finance and trust tools.
@@ -44,6 +45,7 @@ This is why a successful build is not the same as a live, order-ready marketplac
 ## Scope still not represented as a live service
 
 - Passenger boda-boda ride-hailing is not the same as courier dispatch. This release supports parcel/boda courier jobs, not passenger rides. Passenger rides should be added only after a separate driver-licence, passenger-insurance and safety workflow is verified.
+- Laundry is represented as a merchant category, but a dedicated laundry pickup/return booking, provider workflow and pricing flow are not yet implemented. Do not advertise laundry as an active service until that workflow is built and tested.
 - A customer wallet and native Android/iOS apps are not part of this release. The website is a responsive installable PWA.
 - Live external payment and automated messaging are not certified by the current COD-only preview.
 
