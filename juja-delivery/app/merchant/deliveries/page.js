@@ -63,7 +63,8 @@ export default function MerchantDeliveries() {
     load();
     const channel = supabase.channel('merchant-express')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_requests' }, load).subscribe();
-    return () => { supabase.removeChannel(channel); };
+    const refresh = setInterval(load, 15000);
+    return () => { clearInterval(refresh); supabase.removeChannel(channel); };
   }, [load]);
 
   const set = k => e => { setF(s => ({ ...s, [k]: e.target.value })); setQuote(null); };
