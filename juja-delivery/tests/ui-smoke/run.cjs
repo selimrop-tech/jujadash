@@ -90,6 +90,23 @@ async function scenario(browser, title, rel, fixtures, params, body) {
     ok((await log()).ops.some(o => o.table === 'customer_addresses' && o.op === 'insert' && o.payload.address_text === 'Gate C Hostel' && o.payload.is_default), 'customer can save a default delivery address');
   });
 
+  await scenario(browser, 'Customer deals', 'app/deals/page.js', { rpc: {
+    active_discount_codes: [{ code: 'SAVE10', percent_bps: 1000, fixed_kes: null, min_order_kes: 500, expires_at: null }]
+  } }, {}, async page => {
+    const t = await page.textContent('body');
+    ok(t.includes('SAVE10') && t.includes('10% OFF') && t.includes('KES 500'), 'active discount and minimum order displayed');
+  });
+
+  await scenario(browser, 'Admin discount management', 'app/admin/discounts/page.js', { tables: { discount_codes: [] } }, {}, async (page, log) => {
+    await page.fill('label:has-text("Code") input', 'JUJA10');
+    await page.selectOption('label:has-text("Discount type") select', 'percent');
+    await page.fill('label:has-text("Amount") input', '10');
+    await page.fill('label:has-text("Minimum order") input', '500');
+    await page.click('button:has-text("Create discount code")'); await page.waitForTimeout(150);
+    const ins = (await log()).ops.find(o => o.table === 'discount_codes' && o.op === 'insert');
+    ok(ins && ins.payload.code === 'JUJA10' && ins.payload.percent_bps === 1000 && ins.payload.min_order_kes === 500, 'admin can create a percentage discount code');
+  });
+
   const orders = [{ id: 'o1', order_no: 'JD-000001', status: 'placed', payment_method: 'mpesa', payment_status: 'pending', total_kes: 230, subtotal_kes: 100, delivery_fee_kes: 130, created_at: NOW, status_reason: null, merchants: { name: 'Mama Chapati Hub' }, order_items: [{ name: 'Chapati', qty: 2 }], order_secrets: { delivery_otp: '123456' } },
     { id: 'o2', order_no: 'JD-000002', status: 'delivered', payment_method: 'cod', payment_status: 'paid', total_kes: 180, subtotal_kes: 80, delivery_fee_kes: 100, created_at: NOW, merchants: { name: 'Mama Chapati Hub' }, order_items: [{ name: 'Tea', qty: 1 }], order_secrets: null }];
   await scenario(browser, 'Customer orders', 'app/orders/page.js', { session: { user }, tables: { orders } }, {}, async (page, log) => {
