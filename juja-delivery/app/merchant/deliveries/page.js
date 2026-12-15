@@ -112,9 +112,9 @@ export default function MerchantDeliveries() {
           onChange={v => setF(s => ({ ...s, drop_address: v.address, lat: v.lat, lng: v.lng }))} />
         <div className="row" style={{ marginTop: 0 }}>
           <label style={{ flex: 1 }}>Recipient name<input required minLength={2} value={f.recipient_name} onChange={set('recipient_name')} /></label>
-          <label style={{ flex: 1 }}>Recipient phone<input required pattern="\\+?[0-9 ]{9,16}" value={f.recipient_phone} onChange={set('recipient_phone')} /></label>
+          <label style={{ flex: 1 }}>Recipient phone<input required pattern="\+?[0-9 ]{9,16}" value={f.recipient_phone} onChange={set('recipient_phone')} /></label>
         </div>
-        <label>Your business contact phone<input required pattern="\\+?[0-9 ]{9,16}" value={f.contact_phone} onChange={set('contact_phone')} /></label>
+        <label>Your business contact phone<input required pattern="\+?[0-9 ]{9,16}" value={f.contact_phone} onChange={set('contact_phone')} /></label>
         <div className="row" style={{ marginTop: 0 }}>
           <label style={{ flex: 1 }}>Package weight (kg, optional)<input type="number" min="0.1" step="0.1" value={f.weight} onChange={set('weight')} /></label>
           <label style={{ flex: 2 }}>Package / rider instructions<input maxLength={300} value={f.description} onChange={set('description')} /></label>
