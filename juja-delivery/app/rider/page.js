@@ -53,6 +53,15 @@ export default function Rider() {
     else setNotice('Delivery accepted. Navigate to the pickup point.');
     await load();
   };
+  const release = async (job) => {
+    const reason = window.prompt('Why are you releasing this delivery?');
+    if (!reason || reason.trim().length < 3) return;
+    setErr(null); setNotice(null);
+    const { error } = await supabase.rpc('rider_release_job', { p_assignment_id: job.assignment_id, p_reason: reason.trim() });
+    if (error) setErr(error.message);
+    else setNotice('Delivery released and returned to the open jobs board.');
+    await load();
+  };
   if (user === undefined || rider === undefined) return <main className="wrap"><p className="muted">Loading…</p></main>;
   if (!user) return <main className="wrap"><div className="empty"><p>Sign in to ride with JujaDash.</p><a className="btn" href="/login">Sign in</a></div></main>;
   if (!rider) return (
@@ -103,7 +112,7 @@ export default function Rider() {
             {j.customer_phone && <div>Customer: <a href={`tel:${j.customer_phone}`} style={{color:'var(--brand)'}}>{j.customer_phone}</a></div>}
             {j.notes && <div className="muted">Note: {j.notes}</div>}
             <div className="row">
-              {j.status === 'accepted' && <><a className="btn ghost" target="_blank" rel="noreferrer" href={nav(j.merchant_lat, j.merchant_lng)}>Navigate to pickup</a><button className="btn" disabled={j.order_status !== 'ready'} onClick={() => call(() => supabase.rpc('rider_pickup', { p_assignment_id: j.assignment_id }))}>{j.order_status === 'ready' ? 'Picked up' : 'Waiting for merchant…'}</button></>}
+              {j.status === 'accepted' && <><a className="btn ghost" target="_blank" rel="noreferrer" href={nav(j.merchant_lat, j.merchant_lng)}>Navigate to pickup</a><button className="btn" disabled={j.order_status !== 'ready'} onClick={() => call(() => supabase.rpc('rider_pickup', { p_assignment_id: j.assignment_id }))}>{j.order_status === 'ready' ? 'Picked up' : 'Waiting for merchant…'}</button><button className="btn danger" onClick={() => release(j)}>Release delivery</button></>}
               {j.status === 'picked_up' && <>{j.drop_lat && <a className="btn ghost" target="_blank" rel="noreferrer" href={nav(j.drop_lat, j.drop_lng)}>Navigate</a>}
                 <input placeholder="Customer's 6-digit code" inputMode="numeric" maxLength={6} value={codes[j.assignment_id] || ''} onChange={e => setCodes({ ...codes, [j.assignment_id]: e.target.value })} />
                 <button className="btn" onClick={() => call(() => supabase.rpc('rider_deliver', { p_assignment_id: j.assignment_id, p_otp: codes[j.assignment_id] || '' }))}>Confirm delivery</button></>}
