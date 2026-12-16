@@ -67,7 +67,7 @@ export default function Rider() {
       <label>What will you use to make deliveries?<select value={f.vehicle_type} onChange={e => setF({ ...f, vehicle_type: e.target.value })}><option value="motorcycle">Motorcycle</option><option value="bicycle">Bicycle</option><option value="car">Car</option><option value="van">Van</option></select></label>
       <label>Vehicle registration number <span className="muted">(optional)</span><input placeholder="e.g. KXX 123A" value={f.vehicle_reg} onChange={e => setF({ ...f, vehicle_reg: e.target.value })} /></label>
       <label>Emergency contact name<input required minLength={2} placeholder="Who should we contact in an emergency?" value={f.emergency_contact_name} onChange={e => setF({ ...f, emergency_contact_name: e.target.value })} /></label>
-      <label>Emergency contact phone<input required pattern="\\+?[0-9 ]{9,16}" placeholder="e.g. 0712345678" value={f.emergency_contact_phone} onChange={e => setF({ ...f, emergency_contact_phone: e.target.value })} /></label>
+      <label>Emergency contact phone<input type="tel" required minLength={9} maxLength={16} placeholder="e.g. 0712345678" value={f.emergency_contact_phone} onChange={e => setF({ ...f, emergency_contact_phone: e.target.value })} /></label>
       <p className="muted">Your application will be reviewed before you can accept deliveries.</p>
       {err && <div className="msg err">{err}</div>}<button className="btn">Send application</button></form>);
   if (rider.status !== 'approved') return <main className="wrap"><div className="empty"><strong>Application {rider.status}.</strong><p>{rider.status === 'pending' ? 'An admin will review your details and verify your documents.' : rider.rejection_reason || ''}</p></div></main>;
