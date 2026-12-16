@@ -2,13 +2,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { kes } from '@/lib/util';
-import { upload } from '@/lib/upload';
 const nav = (lat, lng) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 export default function Rider() {
   const [user, setUser] = useState(undefined); const [rider, setRider] = useState(undefined); const [jobs, setJobs] = useState([]); const [availableJobs, setAvailableJobs] = useState([]); const [claiming, setClaiming] = useState(null); const [notice, setNotice] = useState(null);
   const [earn, setEarn] = useState(null); const [cash, setCash] = useState(null); const [err, setErr] = useState(null); const [codes, setCodes] = useState({}); const [, tick] = useState(0);
-  const [f, setF] = useState({ vehicle_type: 'motorcycle', vehicle_reg: '', emergency_contact_name: '', emergency_contact_phone: '', national_id_no: '', licence_no: '' });
-  const watch = useRef(null); const [docs, setDocs] = useState({});
+  const [f, setF] = useState({ vehicle_type: 'motorcycle', vehicle_reg: '', emergency_contact_name: '', emergency_contact_phone: '' });
+  const watch = useRef(null);
   const load = useCallback(async () => {
     const { data: s } = await supabase.auth.getSession();
     setUser(s.session?.user ?? null); if (!s.session) { setRider(null); setJobs([]); setAvailableJobs([]); return; }
@@ -39,8 +38,6 @@ export default function Rider() {
     e.preventDefault(); setErr(null);
     const { error } = await supabase.from('riders').insert({ user_id: user.id, vehicle_type: f.vehicle_type, vehicle_reg: f.vehicle_reg || null, emergency_contact_name: f.emergency_contact_name, emergency_contact_phone: f.emergency_contact_phone });
     if (error) return setErr(error.message);
-    await supabase.from('rider_private').insert({ rider_id: user.id, national_id_no: f.national_id_no || null, licence_no: f.licence_no || null });
-    for (const [type, file] of Object.entries(docs)) { if (!file) continue; try { const path = await upload(supabase, 'rider-documents', user.id, file); await supabase.from('rider_documents').insert({ rider_id: user.id, doc_type: type, storage_path: path }); } catch (x) { setErr('Document upload failed: ' + x.message); } }
     load();
   }
   const call = async (fn) => { const { data, error } = await fn(); setErr(error?.message || (typeof data === 'string' && ['invalid_code', 'expired', 'cancelled'].includes(data) ? { invalid_code: 'Wrong delivery code.', expired: 'That offer expired.', cancelled: 'That order was cancelled.' }[data] : null)); load(); };
@@ -66,14 +63,13 @@ export default function Rider() {
   if (!user) return <main className="wrap"><div className="empty"><p>Sign in to ride with JujaDash.</p><a className="btn" href="/login">Sign in</a></div></main>;
   if (!rider) return (
     <form className="box" onSubmit={apply}><h2>Become a rider</h2>
-      <label>Vehicle<select value={f.vehicle_type} onChange={e => setF({ ...f, vehicle_type: e.target.value })}><option value="motorcycle">Motorcycle</option><option value="bicycle">Bicycle</option><option value="car">Car</option><option value="van">Van</option></select></label>
-      <label>Registration number<input value={f.vehicle_reg} onChange={e => setF({ ...f, vehicle_reg: e.target.value })} /></label>
-      <label>National ID number<input value={f.national_id_no} onChange={e => setF({ ...f, national_id_no: e.target.value })} /></label>
-      <label>Driving licence number<input value={f.licence_no} onChange={e => setF({ ...f, licence_no: e.target.value })} /></label>
-      <label>Emergency contact name<input required minLength={2} value={f.emergency_contact_name} onChange={e => setF({ ...f, emergency_contact_name: e.target.value })} /></label>
-      <label>Emergency contact phone<input required pattern="\+?[0-9 ]{9,16}" value={f.emergency_contact_phone} onChange={e => setF({ ...f, emergency_contact_phone: e.target.value })} /></label>
-      {[['national_id', 'National ID (photo/PDF)'], ['driving_licence', 'Driving licence'], ['insurance', 'Insurance'], ['profile_photo', 'Profile photo']].map(([t, l]) => <label key={t}>{l}<input type="file" accept="application/pdf,image/jpeg,image/png" onChange={e => setDocs({ ...docs, [t]: e.target.files[0] })} /></label>)}
-      {err && <div className="msg err">{err}</div>}<button className="btn">Submit application</button></form>);
+      <p className="muted">A few quick details to get started. No document uploads or ID numbers are needed to apply. We’ll contact you if anything else is needed after reviewing your application.</p>
+      <label>What will you use to make deliveries?<select value={f.vehicle_type} onChange={e => setF({ ...f, vehicle_type: e.target.value })}><option value="motorcycle">Motorcycle</option><option value="bicycle">Bicycle</option><option value="car">Car</option><option value="van">Van</option></select></label>
+      <label>Vehicle registration number <span className="muted">(optional)</span><input placeholder="e.g. KXX 123A" value={f.vehicle_reg} onChange={e => setF({ ...f, vehicle_reg: e.target.value })} /></label>
+      <label>Emergency contact name<input required minLength={2} placeholder="Who should we contact in an emergency?" value={f.emergency_contact_name} onChange={e => setF({ ...f, emergency_contact_name: e.target.value })} /></label>
+      <label>Emergency contact phone<input required pattern="\\+?[0-9 ]{9,16}" placeholder="e.g. 0712345678" value={f.emergency_contact_phone} onChange={e => setF({ ...f, emergency_contact_phone: e.target.value })} /></label>
+      <p className="muted">Your application will be reviewed before you can accept deliveries.</p>
+      {err && <div className="msg err">{err}</div>}<button className="btn">Send application</button></form>);
   if (rider.status !== 'approved') return <main className="wrap"><div className="empty"><strong>Application {rider.status}.</strong><p>{rider.status === 'pending' ? 'An admin will review your details and verify your documents.' : rider.rejection_reason || ''}</p></div></main>;
   return (
     <main className="wrap"><h2>Rider</h2>
