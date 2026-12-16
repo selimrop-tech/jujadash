@@ -6,7 +6,7 @@ const nav = (lat, lng) => `https://www.google.com/maps/dir/?api=1&destination=${
 export default function Rider() {
   const [user, setUser] = useState(undefined); const [rider, setRider] = useState(undefined); const [jobs, setJobs] = useState([]); const [availableJobs, setAvailableJobs] = useState([]); const [claiming, setClaiming] = useState(null); const [notice, setNotice] = useState(null);
   const [earn, setEarn] = useState(null); const [cash, setCash] = useState(null); const [err, setErr] = useState(null); const [codes, setCodes] = useState({}); const [, tick] = useState(0);
-  const [f, setF] = useState({ vehicle_type: 'motorcycle', vehicle_reg: '', emergency_contact_name: '', emergency_contact_phone: '' });
+  const [f, setF] = useState({ vehicle_type: 'bicycle', emergency_contact_name: '', emergency_contact_phone: '' });
   const watch = useRef(null);
   const load = useCallback(async () => {
     const { data: s } = await supabase.auth.getSession();
@@ -36,7 +36,7 @@ export default function Rider() {
   }, [rider?.is_online, rider?.user_id]);
   async function apply(e) {
     e.preventDefault(); setErr(null);
-    const { error } = await supabase.from('riders').insert({ user_id: user.id, vehicle_type: f.vehicle_type, vehicle_reg: f.vehicle_reg || null, emergency_contact_name: f.emergency_contact_name, emergency_contact_phone: f.emergency_contact_phone });
+    const { error } = await supabase.from('riders').insert({ user_id: user.id, vehicle_type: f.vehicle_type, vehicle_reg: null, emergency_contact_name: f.emergency_contact_name, emergency_contact_phone: f.emergency_contact_phone });
     if (error) return setErr(error.message);
     load();
   }
@@ -64,13 +64,12 @@ export default function Rider() {
   if (!rider) return (
     <form className="box" onSubmit={apply}><h2>Become a rider</h2>
       <p className="muted">A few quick details to get started. No document uploads or ID numbers are needed to apply. We’ll contact you if anything else is needed after reviewing your application.</p>
-      <label>What will you use to make deliveries?<select value={f.vehicle_type} onChange={e => setF({ ...f, vehicle_type: e.target.value })}><option value="motorcycle">Motorcycle</option><option value="bicycle">Bicycle</option><option value="car">Car</option><option value="van">Van</option></select></label>
-      <label>Vehicle registration number <span className="muted">(optional)</span><input placeholder="e.g. KXX 123A" value={f.vehicle_reg} onChange={e => setF({ ...f, vehicle_reg: e.target.value })} /></label>
+      <label>What will you use to make deliveries?<select value={f.vehicle_type} onChange={e => setF({ ...f, vehicle_type: e.target.value })}><option value="bicycle">Bicycle</option><option value="motorcycle">Motorcycle</option><option value="car">Car</option><option value="van">Van</option></select></label>
       <label>Emergency contact name<input required minLength={2} placeholder="Who should we contact in an emergency?" value={f.emergency_contact_name} onChange={e => setF({ ...f, emergency_contact_name: e.target.value })} /></label>
       <label>Emergency contact phone<input type="tel" required minLength={9} maxLength={16} placeholder="e.g. 0712345678" value={f.emergency_contact_phone} onChange={e => setF({ ...f, emergency_contact_phone: e.target.value })} /></label>
       <p className="muted">Your application will be reviewed before you can accept deliveries.</p>
       {err && <div className="msg err">{err}</div>}<button className="btn">Send application</button></form>);
-  if (rider.status !== 'approved') return <main className="wrap"><div className="empty"><strong>Application {rider.status}.</strong><p>{rider.status === 'pending' ? 'An admin will review your details and verify your documents.' : rider.rejection_reason || ''}</p></div></main>;
+  if (rider.status !== 'approved') return <main className="wrap"><div className="empty"><strong>Application {rider.status}.</strong><p>{rider.status === 'pending' ? 'An admin will review your application. We’ll contact you if we need any further details.' : rider.rejection_reason || ''}</p></div></main>;
   return (
     <main className="wrap"><h2>Rider</h2>
       <div className="grid" style={{marginBottom:0}}>
